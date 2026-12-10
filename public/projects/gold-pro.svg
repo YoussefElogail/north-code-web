@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#0D0E15"/>
+  <rect x="80" y="70" width="1040" height="610" rx="24" fill="#141624" stroke="#242842" stroke-width="2"/>
+  <rect x="80" y="70" width="1040" height="54" rx="24" fill="#1A1D30"/>
+  <text x="600" y="101" text-anchor="middle" fill="#9CA3AF" font-family="sans-serif" font-size="12">Gold Pro — Specialized Multi-Branch Gold ERP</text>
+  <rect x="120" y="160" width="960" height="90" rx="16" fill="#0D0E15" stroke="#242842"/>
+  <text x="155" y="212" fill="#FFFFFF" font-family="sans-serif" font-size="28" font-weight="700">Gold Pro ERP</text>
+  <rect x="850" y="185" width="195" height="40" rx="20" fill="#1A1D30" stroke="#8B5CF6"/>
+  <text x="948" y="210" text-anchor="middle" fill="#A78BFA" font-family="sans-serif" font-size="13" font-weight="600">MULTI-BRANCH ERP</text>
+  <rect x="120" y="280" width="304" height="170" rx="16" fill="#0D0E15" stroke="#242842"/>
+  <text x="150" y="330" fill="#A78BFA" font-family="sans-serif" font-size="14">INVOICES &amp; REFUNDS</text>
+  <text x="150" y="370" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="600">Purchase &amp; Sales</text>
+  <text x="150" y="405" fill="#9CA3AF" font-family="sans-serif" font-size="14">Exact karat &amp; weight tracking</text>
+  <rect x="448" y="280" width="304" height="170" rx="16" fill="#0D0E15" stroke="#6366F1"/>
+  <text x="478" y="330" fill="#A78BFA" font-family="sans-serif" font-size="14">BRANCHES &amp; ACCESS</text>
+  <text x="478" y="370" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="600">Granular RBAC</text>
+  <text x="478" y="405" fill="#9CA3AF" font-family="sans-serif" font-size="14">Multi-branch permissions &amp; audit</text>
+  <rect x="776" y="280" width="304" height="170" rx="16" fill="#0D0E15" stroke="#242842"/>
+  <text x="806" y="330" fill="#A78BFA" font-family="sans-serif" font-size="14">INTEGRATIONS</text>
+  <text x="806" y="370" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="600">Financial Reports</text>
+  <text x="806" y="405" fill="#9CA3AF" font-family="sans-serif" font-size="14">External APIs &amp; fast inquiries</text>
+  <rect x="120" y="478" width="960" height="156" rx="16" fill="#0D0E15" stroke="#242842"/>
+  <rect x="150" y="510" width="220" height="16" rx="8" fill="#242842"/>
+  <rect x="150" y="548" width="760" height="14" rx="7" fill="#1A1D30"/>
+  <rect x="150" y="582" width="620" height="14" rx="7" fill="#1A1D30"/>
+</svg>

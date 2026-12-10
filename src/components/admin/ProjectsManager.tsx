@@ -1,0 +1,892 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Edit3,
+  Plus,
+  ShieldAlert,
+  Star,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  createProjectAction,
+  deleteProjectAction,
+  toggleProjectFeaturedAction,
+  toggleProjectStatusAction,
+  updateProjectAction,
+} from "@/actions/admin/projects";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import type {
+  CategoryDTO,
+  ProjectDTO,
+  TechnologyDTO,
+  UserRole,
+} from "@/types/portfolio";
+
+interface ProjectsManagerProps {
+  projects: ProjectDTO[];
+  categories: CategoryDTO[];
+  technologies: TechnologyDTO[];
+  userRole: UserRole;
+}
+
+interface FormState {
+  id?: string;
+  slug: string;
+  titleAr: string;
+  titleEn: string;
+  summaryAr: string;
+  summaryEn: string;
+  challengeAr: string;
+  challengeEn: string;
+  solutionAr: string;
+  solutionEn: string;
+  metricsAr: string;
+  metricsEn: string;
+  featuresArText: string;
+  featuresEnText: string;
+  architectureAr: string;
+  architectureEn: string;
+  year: string;
+  roleAr: string;
+  roleEn: string;
+  companyName: string;
+  thumbnail: string;
+  liveUrl: string;
+  githubUrl: string;
+  scope: "AGENCY" | "ENGINEERING";
+  status: "DRAFT" | "PUBLISHED";
+  isFeatured: boolean;
+  order: number;
+  categoryId: string;
+  technologyIds: string[];
+}
+
+function createEmptyForm(defaultCategoryId: string): FormState {
+  return {
+    slug: "",
+    titleAr: "",
+    titleEn: "",
+    summaryAr: "",
+    summaryEn: "",
+    challengeAr: "",
+    challengeEn: "",
+    solutionAr: "",
+    solutionEn: "",
+    metricsAr: "",
+    metricsEn: "",
+    featuresArText: "",
+    featuresEnText: "",
+    architectureAr: "",
+    architectureEn: "",
+    year: "2026",
+    roleAr: "",
+    roleEn: "",
+    companyName: "North Code",
+    thumbnail: "/brand/north-code-facebook-cover.png",
+    liveUrl: "",
+    githubUrl: "",
+    scope: "AGENCY",
+    status: "DRAFT",
+    isFeatured: false,
+    order: 10,
+    categoryId: defaultCategoryId,
+    technologyIds: [],
+  };
+}
+
+function projectToForm(project: ProjectDTO): FormState {
+  return {
+    id: project.id,
+    slug: project.slug,
+    titleAr: project.titleAr,
+    titleEn: project.titleEn,
+    summaryAr: project.summaryAr,
+    summaryEn: project.summaryEn,
+    challengeAr: project.challengeAr ?? "",
+    challengeEn: project.challengeEn ?? "",
+    solutionAr: project.solutionAr ?? "",
+    solutionEn: project.solutionEn ?? "",
+    metricsAr: project.metricsAr ?? "",
+    metricsEn: project.metricsEn ?? "",
+    featuresArText: project.featuresAr.join("\n"),
+    featuresEnText: project.featuresEn.join("\n"),
+    architectureAr: project.architectureAr ?? "",
+    architectureEn: project.architectureEn ?? "",
+    year: project.year ?? "",
+    roleAr: project.roleAr ?? "",
+    roleEn: project.roleEn ?? "",
+    companyName: project.companyName ?? "",
+    thumbnail: project.thumbnail,
+    liveUrl: project.liveUrl ?? "",
+    githubUrl: project.githubUrl ?? "",
+    scope: project.scope,
+    status: project.status,
+    isFeatured: project.isFeatured,
+    order: project.order,
+    categoryId: project.category.id,
+    technologyIds: project.technologies.map((t) => t.id),
+  };
+}
+
+export function ProjectsManager({
+  projects,
+  categories,
+  technologies,
+  userRole,
+}: ProjectsManagerProps) {
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const [formState, setFormState] = useState<FormState>(() =>
+    createEmptyForm(categories[0]?.id ?? "")
+  );
+
+  const isAdmin = userRole === "ADMIN";
+
+  const openCreate = () => {
+    setFormState(createEmptyForm(categories[0]?.id ?? ""));
+    setModalOpen(true);
+  };
+
+  const openEdit = (project: ProjectDTO) => {
+    if (!isAdmin && project.status === "PUBLISHED") {
+      toast.error("Assistants can only edit DRAFT projects.");
+      return;
+    }
+    setFormState(projectToForm(project));
+    setModalOpen(true);
+  };
+
+  const toggleTech = (techId: string) => {
+    setFormState((prev) => ({
+      ...prev,
+      technologyIds: prev.technologyIds.includes(techId)
+        ? prev.technologyIds.filter((id) => id !== techId)
+        : [...prev.technologyIds, techId],
+    }));
+  };
+
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    try {
+      const data = new FormData();
+      data.append("kind", "image");
+      data.append("file", file);
+
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: data,
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        url?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.ok || !json.url) {
+        toast.error(json.error ?? "Image upload failed.");
+        return;
+      }
+      setFormState((prev) => ({ ...prev, thumbnail: json.url! }));
+      toast.success("Thumbnail uploaded");
+    } catch {
+      toast.error("Network error uploading thumbnail.");
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleSave = (event: React.FormEvent) => {
+    event.preventDefault();
+    startTransition(async () => {
+      const payload = {
+        slug: formState.slug,
+        titleAr: formState.titleAr,
+        titleEn: formState.titleEn,
+        summaryAr: formState.summaryAr,
+        summaryEn: formState.summaryEn,
+        challengeAr: formState.challengeAr,
+        challengeEn: formState.challengeEn,
+        solutionAr: formState.solutionAr,
+        solutionEn: formState.solutionEn,
+        metricsAr: formState.metricsAr,
+        metricsEn: formState.metricsEn,
+        featuresAr: formState.featuresArText
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        featuresEn: formState.featuresEnText
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        architectureAr: formState.architectureAr,
+        architectureEn: formState.architectureEn,
+        year: formState.year,
+        roleAr: formState.roleAr,
+        roleEn: formState.roleEn,
+        companyName: formState.companyName,
+        thumbnail: formState.thumbnail,
+        gallery: [formState.thumbnail],
+        liveUrl: formState.liveUrl,
+        githubUrl: formState.githubUrl,
+        scope: formState.scope,
+        status: isAdmin ? formState.status : ("DRAFT" as const),
+        isFeatured: isAdmin ? formState.isFeatured : false,
+        order: formState.order,
+        categoryId: formState.categoryId,
+        technologyIds: formState.technologyIds,
+      };
+
+      const res = formState.id
+        ? await updateProjectAction(formState.id, payload)
+        : await createProjectAction(payload);
+
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+
+      toast.success(formState.id ? "Project updated" : "Project created");
+      setModalOpen(false);
+      router.refresh();
+    });
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {!isAdmin ? (
+          <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+            <ShieldAlert className="h-4 w-4 text-amber-400" />
+            <span>
+              Assistant Mode: Projects you create or edit are saved as{" "}
+              <strong>DRAFT</strong> for Admin review. Publishing &amp; deletion
+              require Admin role.
+            </span>
+          </div>
+        ) : (
+          <div />
+        )}
+
+        <Button type="button" onClick={openCreate} className="gap-2">
+          <Plus className="h-4 w-4" />
+          <span>New Project</span>
+        </Button>
+      </div>
+
+      {/* Projects Table */}
+      <div className="overflow-hidden rounded-2xl border border-nc-border bg-nc-surface">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-nc-border bg-nc-midnight/70 text-[11px] font-semibold tracking-wider text-nc-muted uppercase">
+              <tr>
+                <th className="px-4 py-3.5">Project</th>
+                <th className="px-4 py-3.5">Scope</th>
+                <th className="px-4 py-3.5">Category</th>
+                <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3.5 text-center">Featured</th>
+                <th className="px-4 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-nc-border/70">
+              {projects.map((proj) => {
+                const canEdit = isAdmin || proj.status === "DRAFT";
+                return (
+                  <tr key={proj.id} className="hover:bg-nc-elevated/40">
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-nc-border bg-nc-midnight">
+                          <Image
+                            src={proj.thumbnail}
+                            alt={proj.titleEn}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-white">
+                            {proj.titleEn}
+                          </p>
+                          <p className="text-xs text-nc-muted">
+                            {proj.titleAr}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="px-4 py-3.5">
+                      <Badge
+                        variant={
+                          proj.scope === "AGENCY" ? "gradient" : "outline"
+                        }
+                      >
+                        {proj.scope}
+                      </Badge>
+                    </td>
+
+                    <td className="px-4 py-3.5 text-xs text-nc-muted">
+                      {proj.category.nameEn}
+                    </td>
+
+                    <td className="px-4 py-3.5">
+                      <Badge
+                        variant={
+                          proj.status === "PUBLISHED" ? "emerald" : "amber"
+                        }
+                      >
+                        {proj.status}
+                      </Badge>
+                    </td>
+
+                    <td className="px-4 py-3.5 text-center">
+                      <button
+                        type="button"
+                        disabled={!isAdmin || isPending}
+                        onClick={() =>
+                          startTransition(async () => {
+                            const res = await toggleProjectFeaturedAction(
+                              proj.id,
+                              !proj.isFeatured
+                            );
+                            if (!res.ok) toast.error(res.error);
+                            else router.refresh();
+                          })
+                        }
+                        title={
+                          isAdmin
+                            ? "Toggle featured"
+                            : "Admin only"
+                        }
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-nc-border bg-nc-midnight disabled:opacity-40 cursor-pointer"
+                      >
+                        <Star
+                          className={cn(
+                            "h-4 w-4",
+                            proj.isFeatured
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-nc-muted"
+                          )}
+                        />
+                      </button>
+                    </td>
+
+                    <td className="px-4 py-3.5 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={!canEdit}
+                          onClick={() => openEdit(proj)}
+                          className="gap-1.5"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                          <span>Edit</span>
+                        </Button>
+
+                        {isAdmin ? (
+                          <>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              disabled={isPending}
+                              onClick={() =>
+                                startTransition(async () => {
+                                  const nextStatus =
+                                    proj.status === "PUBLISHED"
+                                      ? "DRAFT"
+                                      : "PUBLISHED";
+                                  const res = await toggleProjectStatusAction(
+                                    proj.id,
+                                    nextStatus
+                                  );
+                                  if (!res.ok) toast.error(res.error);
+                                  else {
+                                    toast.success(`Marked ${nextStatus}`);
+                                    router.refresh();
+                                  }
+                                })
+                              }
+                            >
+                              {proj.status === "PUBLISHED"
+                                ? "Unpublish"
+                                : "Publish"}
+                            </Button>
+
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="destructive"
+                              disabled={isPending}
+                              onClick={() =>
+                                startTransition(async () => {
+                                  const res = await deleteProjectAction(proj.id);
+                                  if (!res.ok) toast.error(res.error);
+                                  else {
+                                    toast.success("Project deleted");
+                                    router.refresh();
+                                  }
+                                })
+                              }
+                              aria-label="Delete project"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Create / Edit Slide-Over Modal */}
+      <AnimatePresence>
+        {modalOpen ? (
+          <div className="fixed inset-0 z-50 flex justify-end">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setModalOpen(false)}
+              className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 32, stiffness: 320 }}
+              className="relative z-10 h-full w-full max-w-2xl overflow-y-auto border-l border-nc-border bg-nc-surface p-6 shadow-2xl"
+            >
+              <div className="mb-6 flex items-center justify-between border-b border-nc-border pb-4">
+                <h2 className="font-display text-xl font-bold text-white">
+                  {formState.id ? "Edit Project" : "New Project"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-nc-border text-nc-muted hover:text-white cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSave} className="space-y-5">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Slug (URL) *
+                    </label>
+                    <Input
+                      required
+                      value={formState.slug}
+                      onChange={(e) =>
+                        setFormState((p) => ({ ...p, slug: e.target.value }))
+                      }
+                      placeholder="sidr-parfums"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Category *
+                    </label>
+                    <select
+                      value={formState.categoryId}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          categoryId: e.target.value,
+                        }))
+                      }
+                      className="flex h-11 w-full rounded-lg border border-nc-border bg-nc-midnight px-3 text-sm text-white"
+                    >
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.nameEn} ({cat.nameAr})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Title (EN) *
+                    </label>
+                    <Input
+                      required
+                      value={formState.titleEn}
+                      onChange={(e) =>
+                        setFormState((p) => ({ ...p, titleEn: e.target.value }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Title (AR) *
+                    </label>
+                    <Input
+                      required
+                      dir="rtl"
+                      value={formState.titleAr}
+                      onChange={(e) =>
+                        setFormState((p) => ({ ...p, titleAr: e.target.value }))
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Audience Scope
+                    </label>
+                    <select
+                      value={formState.scope}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          scope: e.target.value as "AGENCY" | "ENGINEERING",
+                        }))
+                      }
+                      className="flex h-11 w-full rounded-lg border border-nc-border bg-nc-midnight px-3 text-sm text-white"
+                    >
+                      <option value="AGENCY">AGENCY (Public Clients)</option>
+                      <option value="ENGINEERING">
+                        ENGINEERING (/engineering only)
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Organization / Company
+                    </label>
+                    <Input
+                      value={formState.companyName}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          companyName: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Summary (EN) *
+                    </label>
+                    <Textarea
+                      required
+                      value={formState.summaryEn}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          summaryEn: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Summary (AR) *
+                    </label>
+                    <Textarea
+                      required
+                      dir="rtl"
+                      value={formState.summaryAr}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          summaryAr: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Challenge (EN)
+                    </label>
+                    <Textarea
+                      value={formState.challengeEn}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          challengeEn: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Challenge (AR)
+                    </label>
+                    <Textarea
+                      dir="rtl"
+                      value={formState.challengeAr}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          challengeAr: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Solution &amp; Impact (EN)
+                    </label>
+                    <Textarea
+                      value={formState.solutionEn}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          solutionEn: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Solution &amp; Impact (AR)
+                    </label>
+                    <Textarea
+                      dir="rtl"
+                      value={formState.solutionAr}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          solutionAr: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Metric Badge (EN)
+                    </label>
+                    <Input
+                      value={formState.metricsEn}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          metricsEn: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Metric Badge (AR)
+                    </label>
+                    <Input
+                      dir="rtl"
+                      value={formState.metricsAr}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          metricsAr: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Features (EN — 1 per line)
+                    </label>
+                    <Textarea
+                      value={formState.featuresEnText}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          featuresEnText: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Features (AR — 1 per line)
+                    </label>
+                    <Textarea
+                      dir="rtl"
+                      value={formState.featuresArText}
+                      onChange={(e) =>
+                        setFormState((p) => ({
+                          ...p,
+                          featuresArText: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* Thumbnail URL + Direct Upload */}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Thumbnail URL / Path *
+                    </label>
+                    <div className="flex gap-2">
+                      <Input
+                        required
+                        value={formState.thumbnail}
+                        onChange={(e) =>
+                          setFormState((p) => ({
+                            ...p,
+                            thumbnail: e.target.value,
+                          }))
+                        }
+                      />
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={uploadingImage}
+                        onClick={() => fileInputRef.current?.click()}
+                        title="Upload image"
+                      >
+                        <Upload className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-nc-muted">
+                      Live Demo URL (optional)
+                    </label>
+                    <Input
+                      type="url"
+                      value={formState.liveUrl}
+                      onChange={(e) =>
+                        setFormState((p) => ({ ...p, liveUrl: e.target.value }))
+                      }
+                      placeholder="https://..."
+                    />
+                  </div>
+                </div>
+
+                {/* Technologies Selection */}
+                <div>
+                  <label className="mb-2 block text-xs font-medium text-nc-muted">
+                    Technologies Used
+                  </label>
+                  <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto rounded-xl border border-nc-border bg-nc-midnight p-3">
+                    {technologies.map((tech) => {
+                      const active = formState.technologyIds.includes(tech.id);
+                      return (
+                        <button
+                          key={tech.id}
+                          type="button"
+                          onClick={() => toggleTech(tech.id)}
+                          className={cn(
+                            "rounded-lg border px-2.5 py-1 text-xs transition-colors cursor-pointer",
+                            active
+                              ? "border-nc-violet bg-nc-violet/20 text-white"
+                              : "border-nc-border bg-nc-surface text-nc-muted"
+                          )}
+                        >
+                          {tech.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {isAdmin ? (
+                  <div className="flex flex-wrap items-center gap-6 rounded-xl border border-nc-border bg-nc-midnight p-4">
+                    <label className="flex items-center gap-2 text-xs font-medium text-white">
+                      <span>Status:</span>
+                      <select
+                        value={formState.status}
+                        onChange={(e) =>
+                          setFormState((p) => ({
+                            ...p,
+                            status: e.target.value as "DRAFT" | "PUBLISHED",
+                          }))
+                        }
+                        className="rounded-md border border-nc-border bg-nc-surface px-2.5 py-1 text-xs text-white"
+                      >
+                        <option value="DRAFT">DRAFT</option>
+                        <option value="PUBLISHED">PUBLISHED</option>
+                      </select>
+                    </label>
+
+                    <label className="flex items-center gap-2 text-xs font-medium text-white cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formState.isFeatured}
+                        onChange={(e) =>
+                          setFormState((p) => ({
+                            ...p,
+                            isFeatured: e.target.checked,
+                          }))
+                        }
+                      />
+                      <span>Featured on Home</span>
+                    </label>
+                  </div>
+                ) : null}
+
+                <div className="flex items-center justify-end gap-3 border-t border-nc-border pt-4">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setModalOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isPending}>
+                    {isPending
+                      ? "Saving..."
+                      : isAdmin
+                        ? "Save Project"
+                        : "Save as Draft"}
+                  </Button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}

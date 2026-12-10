@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#0D0E15"/>
+  <rect x="80" y="70" width="1040" height="610" rx="24" fill="#141624" stroke="#242842" stroke-width="2"/>
+  <rect x="80" y="70" width="1040" height="54" rx="24" fill="#1A1D30"/>
+  <text x="600" y="101" text-anchor="middle" fill="#9CA3AF" font-family="sans-serif" font-size="12">clinic.ayadty.com — Multi-Tenant Subdomain SaaS</text>
+  <rect x="120" y="160" width="465" height="220" rx="16" fill="#0D0E15" stroke="#6366F1"/>
+  <text x="155" y="218" fill="#A78BFA" font-family="sans-serif" font-size="13">MULTI-TENANT CLINICS</text>
+  <text x="155" y="275" fill="#FFFFFF" font-family="sans-serif" font-size="48" font-weight="700">50+ Clinics</text>
+  <text x="155" y="325" fill="#9CA3AF" font-family="sans-serif" font-size="16">Subdomain Routing + Clinic CMS + Full CRUD</text>
+  <rect x="615" y="160" width="465" height="220" rx="16" fill="#0D0E15" stroke="#242842"/>
+  <text x="650" y="218" fill="#A78BFA" font-family="sans-serif" font-size="13">ONBOARDING SPEED</text>
+  <text x="650" y="275" fill="#FFFFFF" font-family="sans-serif" font-size="48" font-weight="700">-30% Time</text>
+  <text x="650" y="325" fill="#9CA3AF" font-family="sans-serif" font-size="16">Doctor, Assistant &amp; Patient RBAC</text>
+  <rect x="120" y="410" width="960" height="224" rx="16" fill="#0D0E15" stroke="#242842"/>
+  <text x="155" y="468" fill="#FFFFFF" font-family="sans-serif" font-size="24" font-weight="700">Ayadty SaaS Platform</text>
+  <text x="155" y="510" fill="#9CA3AF" font-family="sans-serif" font-size="16">*.ayadty.com → Tenant Context → Localized Workflows &amp; Role Guards</text>
+  <rect x="155" y="545" width="160" height="44" rx="10" fill="#141624" stroke="#8B5CF6"/>
+  <text x="235" y="572" text-anchor="middle" fill="#A78BFA" font-family="sans-serif" font-size="13">Doctor RBAC</text>
+  <rect x="335" y="545" width="160" height="44" rx="10" fill="#141624" stroke="#242842"/>
+  <text x="415" y="572" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13">Assistant RBAC</text>
+  <rect x="515" y="545" width="160" height="44" rx="10" fill="#141624" stroke="#242842"/>
+  <text x="595" y="572" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13">Patient Portal</text>
+</svg>

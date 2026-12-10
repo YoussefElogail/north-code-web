@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#0D0E15"/>
+  <rect x="80" y="70" width="1040" height="610" rx="24" fill="#141624" stroke="#242842" stroke-width="2"/>
+  <rect x="80" y="70" width="1040" height="54" rx="24" fill="#1A1D30"/>
+  <text x="600" y="101" text-anchor="middle" fill="#9CA3AF" font-family="sans-serif" font-size="12">shops-coupons.com — High-Speed SSR/SEO Coupons</text>
+  <rect x="120" y="160" width="465" height="200" rx="16" fill="#0D0E15" stroke="#6366F1"/>
+  <text x="155" y="218" fill="#A78BFA" font-family="sans-serif" font-size="13">ORGANIC TRAFFIC</text>
+  <text x="155" y="275" fill="#FFFFFF" font-family="sans-serif" font-size="48" font-weight="700">+50% Growth</text>
+  <text x="155" y="320" fill="#9CA3AF" font-family="sans-serif" font-size="15">Optimized SSR &amp; Semantic SEO</text>
+  <rect x="615" y="160" width="465" height="200" rx="16" fill="#0D0E15" stroke="#242842"/>
+  <text x="650" y="218" fill="#A78BFA" font-family="sans-serif" font-size="13">ACTIVE OFFERS</text>
+  <text x="650" y="275" fill="#FFFFFF" font-family="sans-serif" font-size="48" font-weight="700">1,000+ Live</text>
+  <text x="650" y="320" fill="#9CA3AF" font-family="sans-serif" font-size="15">Sub-second rendering &amp; next-intl</text>
+  <rect x="120" y="392" width="960" height="242" rx="16" fill="#0D0E15" stroke="#242842"/>
+  <text x="155" y="452" fill="#FFFFFF" font-family="sans-serif" font-size="26" font-weight="700">Shops Coupons Platform</text>
+  <text x="155" y="492" fill="#9CA3AF" font-family="sans-serif" font-size="16">Real-time store search • Instant coupon redemption • Multilingual SSR</text>
+  <rect x="155" y="532" width="220" height="60" rx="12" fill="#141624" stroke="#8B5CF6" stroke-dasharray="6 4"/>
+  <text x="265" y="568" text-anchor="middle" fill="#A78BFA" font-family="monospace" font-size="18" font-weight="700">SAVE50NOW</text>
+</svg>
