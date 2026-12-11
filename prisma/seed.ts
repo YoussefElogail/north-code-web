@@ -4,6 +4,7 @@ import {
   SEED_CATEGORIES,
   SEED_PROJECTS,
   SEED_TECH_CATEGORIES,
+  SEED_TESTIMONIALS,
 } from "../src/data/fallback";
 
 const prisma = new PrismaClient();
@@ -170,6 +171,31 @@ async function main() {
         technologies: {
           connect: techConnect,
         },
+      },
+    });
+  }
+
+  // Seed Client Testimonials (preserve custom avatar & visibility on re-seed)
+  for (const item of SEED_TESTIMONIALS) {
+    await prisma.testimonial.upsert({
+      where: { id: item.id },
+      update: {
+        clientName: item.clientName,
+        roleAr: item.roleAr,
+        roleEn: item.roleEn,
+        contentAr: item.contentAr,
+        contentEn: item.contentEn,
+      },
+      create: {
+        id: item.id,
+        clientName: item.clientName,
+        roleAr: item.roleAr,
+        roleEn: item.roleEn,
+        contentAr: item.contentAr,
+        contentEn: item.contentEn,
+        avatar: item.avatar,
+        isVisible: item.isVisible,
+        projectId: item.projectId,
       },
     });
   }

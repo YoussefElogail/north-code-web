@@ -140,3 +140,31 @@
 .nc-glow {
   box-shadow: var(--nc-glow-violet);
 }
+
+/* Horizontal Testimonials Marquee (GPU-composited, pause-on-hover, RTL-safe) */
+@keyframes nc-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.nc-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: nc-marquee-scroll 42s linear infinite;
+  will-change: transform;
+}
+
+.nc-marquee-container:hover .nc-marquee-track,
+.nc-marquee-container:focus-within .nc-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-marquee-track {
+    animation: none;
+  }
+}

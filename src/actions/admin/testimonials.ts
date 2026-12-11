@@ -19,6 +19,7 @@ export async function createTestimonialAction(rawInput: {
   roleEn: string;
   contentAr: string;
   contentEn: string;
+  avatar?: string;
   projectId?: string;
   isVisible?: boolean;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -41,6 +42,7 @@ export async function createTestimonialAction(rawInput: {
         roleEn: parsed.data.roleEn,
         contentAr: parsed.data.contentAr,
         contentEn: parsed.data.contentEn,
+        avatar: parsed.data.avatar || null,
         projectId: parsed.data.projectId || null,
         isVisible: parsed.data.isVisible,
       },
@@ -53,6 +55,42 @@ export async function createTestimonialAction(rawInput: {
       ok: false,
       error:
         error instanceof Error ? error.message : "Failed to add testimonial.",
+    };
+  }
+}
+
+export async function updateTestimonialAvatarAction(
+  testimonialId: string,
+  avatar: string | null
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    await requireAdmin();
+    if (!prisma) return { ok: false, error: "Database is not configured." };
+
+    const cleaned = avatar?.trim() ?? "";
+    if (
+      cleaned &&
+      !cleaned.startsWith("/") &&
+      !/^https?:\/\//i.test(cleaned)
+    ) {
+      return {
+        ok: false,
+        error: "Avatar must be an uploaded path or valid http(s) URL.",
+      };
+    }
+
+    await prisma.testimonial.update({
+      where: { id: testimonialId },
+      data: { avatar: cleaned || null },
+    });
+
+    revalidateTestimonials();
+    return { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error ? error.message : "Failed to update client photo.",
     };
   }
 }

@@ -9,6 +9,10 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
+import {
+  createLoginSchema,
+  extractZodFieldErrors,
+} from "@/lib/validations/admin";
 
 export function AdminLoginForm({
   dbConfigured,
@@ -21,11 +25,21 @@ export function AdminLoginForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const t = ADMIN_DICT[locale].login;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+
+    const parsed = createLoginSchema(locale).safeParse({ email, password });
+    if (!parsed.success) {
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      toast.error(t.fixErrorsToast);
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
     try {
       const response = await fetch("/api/admin/auth/login", {
@@ -36,7 +50,7 @@ export function AdminLoginForm({
 
       const data = (await response.json()) as { ok: boolean; error?: string };
       if (!response.ok || !data.ok) {
-        toast.error(data.error ?? "Login failed.");
+        toast.error(data.error ?? t.loginFailed);
         return;
       }
 
@@ -74,7 +88,7 @@ export function AdminLoginForm({
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label
             htmlFor="admin-email"
@@ -84,14 +98,21 @@ export function AdminLoginForm({
           </label>
           <Input
             id="admin-email"
-            type="email"
+            type="text"
+            inputMode="email"
             dir="ltr"
-            required
             autoComplete="email"
             placeholder={t.emailPlaceholder}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setFieldErrors((p) => ({ ...p, email: "" }));
+              setEmail(e.target.value);
+            }}
+            className={fieldErrors.email ? "border-rose-500/70" : undefined}
           />
+          {fieldErrors.email ? (
+            <p className="mt-1 text-xs text-rose-400">{fieldErrors.email}</p>
+          ) : null}
         </div>
 
         <div>
@@ -105,12 +126,18 @@ export function AdminLoginForm({
             id="admin-password"
             type="password"
             dir="ltr"
-            required
             autoComplete="current-password"
             placeholder="••••••••"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setFieldErrors((p) => ({ ...p, password: "" }));
+              setPassword(e.target.value);
+            }}
+            className={fieldErrors.password ? "border-rose-500/70" : undefined}
           />
+          {fieldErrors.password ? (
+            <p className="mt-1 text-xs text-rose-400">{fieldErrors.password}</p>
+          ) : null}
         </div>
 
         <Button

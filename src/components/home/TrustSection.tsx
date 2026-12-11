@@ -1,8 +1,9 @@
 import { Gauge, Languages, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { TestimonialsCarousel } from "@/components/home/TestimonialsCarousel";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
-import { getLocalizedField, type Locale, type TestimonialDTO } from "@/types/portfolio";
+import type { Locale, TestimonialDTO } from "@/types/portfolio";
 
 interface TrustSectionProps {
   locale: Locale;
@@ -10,9 +11,8 @@ interface TrustSectionProps {
 }
 
 /**
- * Displays verified client testimonials from PostgreSQL when present.
- * When no testimonials are visible yet, falls back cleanly to North Code's
- * 3 engineering & commercial pillars (never displaying fabricated quotes).
+ * Displays North Code's 3 core commercial trust pillars followed by a
+ * smooth horizontal moving carousel of verified client testimonials when present.
  */
 export async function TrustSection({
   locale,
@@ -51,51 +51,41 @@ export async function TrustSection({
           <p className="mt-3 text-base text-nc-muted">{t("subtitle")}</p>
         </ScrollReveal>
 
-        {testimonials.length > 0 ? (
-          <ScrollReveal stagger={0.08} className="grid gap-6 md:grid-cols-3">
-            {testimonials.slice(0, 3).map((item) => (
-              <SpotlightCard key={item.id}>
-                <div className="flex h-full flex-col justify-between p-6">
-                  <div>
-                    <span className="text-lg text-nc-lavender">✦</span>
-                    <p className="mt-3 text-sm leading-relaxed text-white/90">
-                      &ldquo;
-                      {getLocalizedField(locale, item.contentAr, item.contentEn)}
-                      &rdquo;
-                    </p>
+        <ScrollReveal stagger={0.08} className="grid gap-6 md:grid-cols-3">
+          {pillars.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <SpotlightCard key={pillar.title}>
+                <div className="p-6 sm:p-7">
+                  <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-nc-border bg-nc-midnight text-nc-lavender">
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <div className="mt-6 border-t border-nc-border/70 pt-4">
-                    <p className="font-semibold text-white">{item.clientName}</p>
-                    <p className="text-xs text-nc-muted">
-                      {getLocalizedField(locale, item.roleAr, item.roleEn)}
-                    </p>
-                  </div>
+                  <h3 className="font-display text-lg font-semibold text-white">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-nc-muted">
+                    {pillar.desc}
+                  </p>
                 </div>
               </SpotlightCard>
-            ))}
-          </ScrollReveal>
-        ) : (
-          <ScrollReveal stagger={0.08} className="grid gap-6 md:grid-cols-3">
-            {pillars.map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <SpotlightCard key={pillar.title}>
-                  <div className="p-6 sm:p-7">
-                    <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-nc-border bg-nc-midnight text-nc-lavender">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="font-display text-lg font-semibold text-white">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-nc-muted">
-                      {pillar.desc}
-                    </p>
-                  </div>
-                </SpotlightCard>
-              );
-            })}
-          </ScrollReveal>
-        )}
+            );
+          })}
+        </ScrollReveal>
+
+        {testimonials.length > 0 ? (
+          <div className="mt-16">
+            <ScrollReveal className="mb-8 max-w-2xl">
+              <span className="text-xs font-semibold tracking-[0.14em] text-nc-lavender uppercase">
+                {t("testimonialsEyebrow")}
+              </span>
+              <h3 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                {t("testimonialsTitle")}
+              </h3>
+            </ScrollReveal>
+
+            <TestimonialsCarousel locale={locale} testimonials={testimonials} />
+          </div>
+        ) : null}
       </div>
     </section>
   );

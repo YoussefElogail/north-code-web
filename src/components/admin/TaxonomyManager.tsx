@@ -15,7 +15,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
+import {
+  createCategorySchema,
+  createTechCategorySchema,
+  createTechnologySchema,
+  extractZodFieldErrors,
+} from "@/lib/validations/admin";
 import type { CategoryDTO, TechCategoryDTO } from "@/types/portfolio";
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <p className="mt-1 text-xs text-rose-400">{message}</p>;
+}
 
 export function TaxonomyManager({
   categories,
@@ -32,17 +43,32 @@ export function TaxonomyManager({
   const [catSlug, setCatSlug] = useState("");
   const [catNameEn, setCatNameEn] = useState("");
   const [catNameAr, setCatNameAr] = useState("");
+  const [catErrors, setCatErrors] = useState<Record<string, string>>({});
 
   const [layerNameEn, setLayerNameEn] = useState("");
   const [layerNameAr, setLayerNameAr] = useState("");
+  const [layerErrors, setLayerErrors] = useState<Record<string, string>>({});
 
   const [techName, setTechName] = useState("");
   const [techLayerId, setTechLayerId] = useState(techCategories[0]?.id ?? "");
+  const [techErrors, setTechErrors] = useState<Record<string, string>>({});
 
   const t = ADMIN_DICT[locale].taxonomy;
 
   const handleAddCategory = (e: React.FormEvent) => {
     e.preventDefault();
+    const parsed = createCategorySchema(locale).safeParse({
+      slug: catSlug,
+      nameEn: catNameEn,
+      nameAr: catNameAr,
+    });
+    if (!parsed.success) {
+      setCatErrors(extractZodFieldErrors(parsed.error));
+      toast.error(t.fixErrorsToast);
+      return;
+    }
+    setCatErrors({});
+
     startTransition(async () => {
       const res = await createCategoryAction({
         slug: catSlug,
@@ -52,7 +78,7 @@ export function TaxonomyManager({
       });
       if (!res.ok) toast.error(res.error);
       else {
-        toast.success(locale === "ar" ? "تمت إضافة التصنيف" : "Category created");
+        toast.success(t.catCreatedToast);
         setCatSlug("");
         setCatNameEn("");
         setCatNameAr("");
@@ -63,6 +89,17 @@ export function TaxonomyManager({
 
   const handleAddLayer = (e: React.FormEvent) => {
     e.preventDefault();
+    const parsed = createTechCategorySchema(locale).safeParse({
+      nameEn: layerNameEn,
+      nameAr: layerNameAr,
+    });
+    if (!parsed.success) {
+      setLayerErrors(extractZodFieldErrors(parsed.error));
+      toast.error(t.fixErrorsToast);
+      return;
+    }
+    setLayerErrors({});
+
     startTransition(async () => {
       const res = await createTechCategoryAction({
         nameEn: layerNameEn,
@@ -71,7 +108,7 @@ export function TaxonomyManager({
       });
       if (!res.ok) toast.error(res.error);
       else {
-        toast.success(locale === "ar" ? "تمت إضافة الطبقة" : "Tech layer created");
+        toast.success(t.layerCreatedToast);
         setLayerNameEn("");
         setLayerNameAr("");
         router.refresh();
@@ -81,6 +118,17 @@ export function TaxonomyManager({
 
   const handleAddTech = (e: React.FormEvent) => {
     e.preventDefault();
+    const parsed = createTechnologySchema(locale).safeParse({
+      name: techName,
+      techCategoryId: techLayerId,
+    });
+    if (!parsed.success) {
+      setTechErrors(extractZodFieldErrors(parsed.error));
+      toast.error(t.fixErrorsToast);
+      return;
+    }
+    setTechErrors({});
+
     startTransition(async () => {
       const res = await createTechnologyAction({
         name: techName,
@@ -89,7 +137,7 @@ export function TaxonomyManager({
       });
       if (!res.ok) toast.error(res.error);
       else {
-        toast.success(locale === "ar" ? "تمت إضافة التقنية" : "Technology added");
+        toast.success(t.techCreatedToast);
         setTechName("");
         router.refresh();
       }
@@ -104,27 +152,46 @@ export function TaxonomyManager({
           {t.categoriesTitle}
         </h2>
 
-        <form onSubmit={handleAddCategory} className="space-y-3">
-          <Input
-            required
-            dir="ltr"
-            placeholder="Slug (e.g. fintech)"
-            value={catSlug}
-            onChange={(e) => setCatSlug(e.target.value)}
-          />
-          <Input
-            required
-            placeholder="Name (EN)"
-            value={catNameEn}
-            onChange={(e) => setCatNameEn(e.target.value)}
-          />
-          <Input
-            required
-            dir="rtl"
-            placeholder="الاسم (عربي)"
-            value={catNameAr}
-            onChange={(e) => setCatNameAr(e.target.value)}
-          />
+        <form onSubmit={handleAddCategory} noValidate className="space-y-3">
+          <div>
+            <Input
+              dir="ltr"
+              placeholder={t.slugPlaceholder}
+              value={catSlug}
+              onChange={(e) => {
+                setCatErrors((p) => ({ ...p, slug: "" }));
+                setCatSlug(e.target.value);
+              }}
+              className={catErrors.slug ? "border-rose-500/70" : undefined}
+            />
+            <FieldError message={catErrors.slug} />
+          </div>
+          <div>
+            <Input
+              dir="ltr"
+              placeholder={t.nameEnPlaceholder}
+              value={catNameEn}
+              onChange={(e) => {
+                setCatErrors((p) => ({ ...p, nameEn: "" }));
+                setCatNameEn(e.target.value);
+              }}
+              className={catErrors.nameEn ? "border-rose-500/70" : undefined}
+            />
+            <FieldError message={catErrors.nameEn} />
+          </div>
+          <div>
+            <Input
+              dir="rtl"
+              placeholder={t.nameArPlaceholder}
+              value={catNameAr}
+              onChange={(e) => {
+                setCatErrors((p) => ({ ...p, nameAr: "" }));
+                setCatNameAr(e.target.value);
+              }}
+              className={catErrors.nameAr ? "border-rose-500/70" : undefined}
+            />
+            <FieldError message={catErrors.nameAr} />
+          </div>
           <Button type="submit" disabled={isPending} className="w-full gap-2">
             <Plus className="h-4 w-4" />
             <span>{t.addCategory}</span>
@@ -155,7 +222,7 @@ export function TaxonomyManager({
                     const res = await deleteCategoryAction(cat.id);
                     if (!res.ok) toast.error(res.error);
                     else {
-                      toast.success(locale === "ar" ? "تم الحذف" : "Deleted");
+                      toast.success(t.deletedToast);
                       router.refresh();
                     }
                   })
@@ -175,50 +242,98 @@ export function TaxonomyManager({
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <form onSubmit={handleAddLayer} className="space-y-2.5 rounded-xl border border-nc-border bg-nc-midnight p-4">
+          <form
+            onSubmit={handleAddLayer}
+            noValidate
+            className="space-y-2.5 rounded-xl border border-nc-border bg-nc-midnight p-4"
+          >
             <p className="text-xs font-semibold text-nc-lavender uppercase">
               {t.newLayerTitle}
             </p>
-            <Input
-              required
-              placeholder="Layer Name (EN)"
-              value={layerNameEn}
-              onChange={(e) => setLayerNameEn(e.target.value)}
-            />
-            <Input
-              required
-              dir="rtl"
-              placeholder="اسم الطبقة (عربي)"
-              value={layerNameAr}
-              onChange={(e) => setLayerNameAr(e.target.value)}
-            />
-            <Button type="submit" size="sm" disabled={isPending} className="w-full">
+            <div>
+              <Input
+                dir="ltr"
+                placeholder={t.layerEnPlaceholder}
+                value={layerNameEn}
+                onChange={(e) => {
+                  setLayerErrors((p) => ({ ...p, nameEn: "" }));
+                  setLayerNameEn(e.target.value);
+                }}
+                className={
+                  layerErrors.nameEn ? "border-rose-500/70" : undefined
+                }
+              />
+              <FieldError message={layerErrors.nameEn} />
+            </div>
+            <div>
+              <Input
+                dir="rtl"
+                placeholder={t.layerArPlaceholder}
+                value={layerNameAr}
+                onChange={(e) => {
+                  setLayerErrors((p) => ({ ...p, nameAr: "" }));
+                  setLayerNameAr(e.target.value);
+                }}
+                className={
+                  layerErrors.nameAr ? "border-rose-500/70" : undefined
+                }
+              />
+              <FieldError message={layerErrors.nameAr} />
+            </div>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isPending}
+              className="w-full"
+            >
               {t.addLayer}
             </Button>
           </form>
 
-          <form onSubmit={handleAddTech} className="space-y-2.5 rounded-xl border border-nc-border bg-nc-midnight p-4">
+          <form
+            onSubmit={handleAddTech}
+            noValidate
+            className="space-y-2.5 rounded-xl border border-nc-border bg-nc-midnight p-4"
+          >
             <p className="text-xs font-semibold text-nc-lavender uppercase">
               {t.newTechTitle}
             </p>
-            <Input
-              required
-              placeholder="Technology (e.g. Docker)"
-              value={techName}
-              onChange={(e) => setTechName(e.target.value)}
-            />
-            <select
-              value={techLayerId}
-              onChange={(e) => setTechLayerId(e.target.value)}
-              className="flex h-10 w-full rounded-lg border border-nc-border bg-nc-surface px-3 text-xs text-white"
+            <div>
+              <Input
+                dir="ltr"
+                placeholder={t.techNamePlaceholder}
+                value={techName}
+                onChange={(e) => {
+                  setTechErrors((p) => ({ ...p, name: "" }));
+                  setTechName(e.target.value);
+                }}
+                className={techErrors.name ? "border-rose-500/70" : undefined}
+              />
+              <FieldError message={techErrors.name} />
+            </div>
+            <div>
+              <select
+                value={techLayerId}
+                onChange={(e) => {
+                  setTechErrors((p) => ({ ...p, techCategoryId: "" }));
+                  setTechLayerId(e.target.value);
+                }}
+                className="flex h-10 w-full rounded-lg border border-nc-border bg-nc-surface px-3 text-xs text-white"
+              >
+                {techCategories.map((layer) => (
+                  <option key={layer.id} value={layer.id}>
+                    {locale === "ar" ? layer.nameAr : layer.nameEn}
+                  </option>
+                ))}
+              </select>
+              <FieldError message={techErrors.techCategoryId} />
+            </div>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isPending}
+              className="w-full"
             >
-              {techCategories.map((layer) => (
-                <option key={layer.id} value={layer.id}>
-                  {locale === "ar" ? layer.nameAr : layer.nameEn}
-                </option>
-              ))}
-            </select>
-            <Button type="submit" size="sm" disabled={isPending} className="w-full">
               {t.addTech}
             </Button>
           </form>

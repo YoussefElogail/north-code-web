@@ -12,6 +12,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
+import {
+  createTeamMemberSchema,
+  extractZodFieldErrors,
+} from "@/lib/validations/admin";
 import type { UserRole } from "@/types/portfolio";
 
 export interface TeamMemberRow {
@@ -21,6 +25,11 @@ export interface TeamMemberRow {
   role: UserRole;
   isActive: boolean;
   createdAt: string;
+}
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <p className="mt-1 text-xs text-rose-400">{message}</p>;
 }
 
 export function TeamManager({
@@ -39,11 +48,35 @@ export function TeamManager({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("ASSISTANT");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const t = ADMIN_DICT[locale].team;
 
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const parsed = createTeamMemberSchema(locale).safeParse({
+      name,
+      email,
+      password,
+      role,
+    });
+    if (!parsed.success) {
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      toast.error(t.fixErrorsToast);
+      return;
+    }
+
+    setFieldErrors({});
     startTransition(async () => {
       const res = await createTeamMemberAction({
         name,
@@ -55,9 +88,7 @@ export function TeamManager({
         toast.error(res.error);
         return;
       }
-      toast.success(
-        locale === "ar" ? "تم إنشاء الحساب بنجاح" : "Team member created"
-      );
+      toast.success(t.createdToast);
       setName("");
       setEmail("");
       setPassword("");
@@ -70,56 +101,79 @@ export function TeamManager({
     <div className="grid gap-8 lg:grid-cols-12">
       <form
         onSubmit={handleCreate}
+        noValidate
         className="space-y-4 rounded-2xl border border-nc-border bg-nc-surface p-6 lg:col-span-4"
       >
         <h2 className="font-display text-lg font-bold text-white">
           {t.addTitle}
         </h2>
-        <Input
-          required
-          placeholder={locale === "ar" ? "الاسم الكامل" : "Full Name"}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <Input
-          required
-          type="email"
-          dir="ltr"
-          placeholder="member@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <Input
-          required
-          type="password"
-          dir="ltr"
-          minLength={8}
-          placeholder={
-            locale === "ar"
-              ? "كلمة المرور (8 أحرف على الأقل)"
-              : "Password (min 8 chars)"
-          }
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <select
-          value={role}
-          onChange={(e) => setRole(e.target.value as UserRole)}
-          className="flex h-11 w-full rounded-lg border border-nc-border bg-nc-midnight px-3 text-sm text-white"
-        >
-          <option value="ASSISTANT">
-            {locale === "ar"
-              ? "ASSISTANT (مسودات ومتابعة طلبات فقط)"
-              : "ASSISTANT (Drafts + Inquiries only)"}
-          </option>
-          <option value="ADMIN">
-            {locale === "ar" ? "ADMIN (صلاحيات كاملة)" : "ADMIN (Full Access)"}
-          </option>
-        </select>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-nc-muted">
+            {t.nameLabel}
+          </label>
+          <Input
+            placeholder={t.namePlaceholder}
+            value={name}
+            onChange={(e) => {
+              clearFieldError("name");
+              setName(e.target.value);
+            }}
+            className={fieldErrors.name ? "border-rose-500/70" : undefined}
+          />
+          <FieldError message={fieldErrors.name} />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-nc-muted">
+            {t.emailLabel}
+          </label>
+          <Input
+            type="text"
+            inputMode="email"
+            dir="ltr"
+            placeholder={t.emailPlaceholder}
+            value={email}
+            onChange={(e) => {
+              clearFieldError("email");
+              setEmail(e.target.value);
+            }}
+            className={fieldErrors.email ? "border-rose-500/70" : undefined}
+          />
+          <FieldError message={fieldErrors.email} />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-nc-muted">
+            {t.passwordLabel}
+          </label>
+          <Input
+            type="password"
+            dir="ltr"
+            placeholder={t.passwordPlaceholder}
+            value={password}
+            onChange={(e) => {
+              clearFieldError("password");
+              setPassword(e.target.value);
+            }}
+            className={fieldErrors.password ? "border-rose-500/70" : undefined}
+          />
+          <FieldError message={fieldErrors.password} />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-nc-muted">
+            {t.roleLabel}
+          </label>
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value as UserRole)}
+            className="flex h-11 w-full rounded-lg border border-nc-border bg-nc-midnight px-3 text-sm text-white"
+          >
+            <option value="ASSISTANT">{t.assistantRoleOption}</option>
+            <option value="ADMIN">{t.adminRoleOption}</option>
+          </select>
+        </div>
 
         <Button type="submit" disabled={isPending} className="w-full gap-2">
           <UserPlus className="h-4 w-4" />
-          <span>{t.createBtn}</span>
+          <span>{isPending ? t.creating : t.createBtn}</span>
         </Button>
       </form>
 

@@ -27,6 +27,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
 import { cn } from "@/lib/utils";
+import {
+  createProjectFormSchema,
+  extractZodFieldErrors,
+} from "@/lib/validations/admin";
 import type {
   CategoryDTO,
   ProjectDTO,
@@ -141,6 +145,11 @@ function projectToForm(project: ProjectDTO): FormState {
   };
 }
 
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <p className="mt-1 text-xs text-rose-400">{message}</p>;
+}
+
 export function ProjectsManager({
   projects,
   categories,
@@ -156,21 +165,34 @@ export function ProjectsManager({
   const [formState, setFormState] = useState<FormState>(() =>
     createEmptyForm(categories[0]?.id ?? "")
   );
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const isAdmin = userRole === "ADMIN";
   const isRtl = locale === "ar";
   const t = ADMIN_DICT[locale].projects;
+  const f = t.form;
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const openCreate = () => {
+    setFieldErrors({});
     setFormState(createEmptyForm(categories[0]?.id ?? ""));
     setModalOpen(true);
   };
 
   const openEdit = (project: ProjectDTO) => {
     if (!isAdmin && project.status === "PUBLISHED") {
-      toast.error("Assistants can only edit DRAFT projects.");
+      toast.error(t.assistantEditBlocked);
       return;
     }
+    setFieldErrors({});
     setFormState(projectToForm(project));
     setModalOpen(true);
   };
@@ -206,13 +228,14 @@ export function ProjectsManager({
         error?: string;
       };
       if (!res.ok || !json.ok || !json.url) {
-        toast.error(json.error ?? "Image upload failed.");
+        toast.error(json.error ?? t.thumbnailUploadFailed);
         return;
       }
       setFormState((prev) => ({ ...prev, thumbnail: json.url! }));
-      toast.success("Thumbnail uploaded");
+      clearFieldError("thumbnail");
+      toast.success(t.thumbnailUploaded);
     } catch {
-      toast.error("Network error uploading thumbnail.");
+      toast.error(t.thumbnailNetworkError);
     } finally {
       setUploadingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -221,45 +244,54 @@ export function ProjectsManager({
 
   const handleSave = (event: React.FormEvent) => {
     event.preventDefault();
-    startTransition(async () => {
-      const payload = {
-        slug: formState.slug,
-        titleAr: formState.titleAr,
-        titleEn: formState.titleEn,
-        summaryAr: formState.summaryAr,
-        summaryEn: formState.summaryEn,
-        challengeAr: formState.challengeAr,
-        challengeEn: formState.challengeEn,
-        solutionAr: formState.solutionAr,
-        solutionEn: formState.solutionEn,
-        metricsAr: formState.metricsAr,
-        metricsEn: formState.metricsEn,
-        featuresAr: formState.featuresArText
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        featuresEn: formState.featuresEnText
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        architectureAr: formState.architectureAr,
-        architectureEn: formState.architectureEn,
-        year: formState.year,
-        roleAr: formState.roleAr,
-        roleEn: formState.roleEn,
-        companyName: formState.companyName,
-        thumbnail: formState.thumbnail,
-        gallery: [formState.thumbnail],
-        liveUrl: formState.liveUrl,
-        githubUrl: formState.githubUrl,
-        scope: formState.scope,
-        status: isAdmin ? formState.status : ("DRAFT" as const),
-        isFeatured: isAdmin ? formState.isFeatured : false,
-        order: formState.order,
-        categoryId: formState.categoryId,
-        technologyIds: formState.technologyIds,
-      };
 
+    const payload = {
+      slug: formState.slug,
+      titleAr: formState.titleAr,
+      titleEn: formState.titleEn,
+      summaryAr: formState.summaryAr,
+      summaryEn: formState.summaryEn,
+      challengeAr: formState.challengeAr,
+      challengeEn: formState.challengeEn,
+      solutionAr: formState.solutionAr,
+      solutionEn: formState.solutionEn,
+      metricsAr: formState.metricsAr,
+      metricsEn: formState.metricsEn,
+      featuresAr: formState.featuresArText
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      featuresEn: formState.featuresEnText
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      architectureAr: formState.architectureAr,
+      architectureEn: formState.architectureEn,
+      year: formState.year,
+      roleAr: formState.roleAr,
+      roleEn: formState.roleEn,
+      companyName: formState.companyName,
+      thumbnail: formState.thumbnail,
+      gallery: formState.thumbnail ? [formState.thumbnail] : [],
+      liveUrl: formState.liveUrl,
+      githubUrl: formState.githubUrl,
+      scope: formState.scope,
+      status: isAdmin ? formState.status : ("DRAFT" as const),
+      isFeatured: isAdmin ? formState.isFeatured : false,
+      order: formState.order,
+      categoryId: formState.categoryId,
+      technologyIds: formState.technologyIds,
+    };
+
+    const parsed = createProjectFormSchema(locale).safeParse(payload);
+    if (!parsed.success) {
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      toast.error(t.fixErrorsToast);
+      return;
+    }
+
+    setFieldErrors({});
+    startTransition(async () => {
       const res = formState.id
         ? await updateProjectAction(formState.id, payload)
         : await createProjectAction(payload);
@@ -269,7 +301,7 @@ export function ProjectsManager({
         return;
       }
 
-      toast.success(formState.id ? "Project updated" : "Project created");
+      toast.success(formState.id ? t.projectUpdated : t.projectCreated);
       setModalOpen(false);
       router.refresh();
     });
@@ -325,10 +357,10 @@ export function ProjectsManager({
                         </div>
                         <div>
                           <p className="font-semibold text-white">
-                            {proj.titleEn}
+                            {isRtl ? proj.titleAr : proj.titleEn}
                           </p>
                           <p className="text-xs text-nc-muted">
-                            {proj.titleAr}
+                            {isRtl ? proj.titleEn : proj.titleAr}
                           </p>
                         </div>
                       </div>
@@ -340,7 +372,9 @@ export function ProjectsManager({
                           proj.scope === "AGENCY" ? "gradient" : "outline"
                         }
                       >
-                        {proj.scope}
+                        {proj.scope === "AGENCY"
+                          ? t.scopeAgencyBadge
+                          : t.scopeEngineeringBadge}
                       </Badge>
                     </td>
 
@@ -354,7 +388,9 @@ export function ProjectsManager({
                           proj.status === "PUBLISHED" ? "emerald" : "amber"
                         }
                       >
-                        {proj.status}
+                        {proj.status === "PUBLISHED"
+                          ? t.statusPublishedBadge
+                          : t.statusDraftBadge}
                       </Badge>
                     </td>
 
@@ -374,8 +410,8 @@ export function ProjectsManager({
                         }
                         title={
                           isAdmin
-                            ? "Toggle featured"
-                            : "Admin only"
+                            ? t.toggleFeaturedTitle
+                            : t.adminOnlyTitle
                         }
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-nc-border bg-nc-midnight disabled:opacity-40 cursor-pointer"
                       >
@@ -423,7 +459,11 @@ export function ProjectsManager({
                                   );
                                   if (!res.ok) toast.error(res.error);
                                   else {
-                                    toast.success(`Marked ${nextStatus}`);
+                                    toast.success(
+                                      nextStatus === "PUBLISHED"
+                                        ? t.markedPublished
+                                        : t.markedDraft
+                                    );
                                     router.refresh();
                                   }
                                 })
@@ -444,12 +484,12 @@ export function ProjectsManager({
                                   const res = await deleteProjectAction(proj.id);
                                   if (!res.ok) toast.error(res.error);
                                   else {
-                                    toast.success("Project deleted");
+                                    toast.success(t.projectDeleted);
                                     router.refresh();
                                   }
                                 })
                               }
-                              aria-label="Delete project"
+                              aria-label={t.deleteAria}
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -496,72 +536,95 @@ export function ProjectsManager({
                 </button>
               </div>
 
-              <form onSubmit={handleSave} className="space-y-5">
+              <form onSubmit={handleSave} noValidate className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Slug (URL) *
+                      {f.slugLabel}
                     </label>
                     <Input
-                      required
+                      dir="ltr"
                       value={formState.slug}
-                      onChange={(e) =>
-                        setFormState((p) => ({ ...p, slug: e.target.value }))
+                      onChange={(e) => {
+                        clearFieldError("slug");
+                        setFormState((p) => ({ ...p, slug: e.target.value }));
+                      }}
+                      placeholder={f.slugPlaceholder}
+                      className={
+                        fieldErrors.slug ? "border-rose-500/70" : undefined
                       }
-                      placeholder="sidr-parfums"
                     />
+                    <FieldError message={fieldErrors.slug} />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Category *
+                      {f.categoryLabel}
                     </label>
                     <select
                       value={formState.categoryId}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        clearFieldError("categoryId");
                         setFormState((p) => ({
                           ...p,
                           categoryId: e.target.value,
-                        }))
-                      }
-                      className="flex h-11 w-full rounded-lg border border-nc-border bg-nc-midnight px-3 text-sm text-white"
+                        }));
+                      }}
+                      className={cn(
+                        "flex h-11 w-full rounded-lg border border-nc-border bg-nc-midnight px-3 text-sm text-white",
+                        fieldErrors.categoryId && "border-rose-500/70"
+                      )}
                     >
                       {categories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
-                          {cat.nameEn} ({cat.nameAr})
+                          {isRtl
+                            ? `${cat.nameAr} (${cat.nameEn})`
+                            : `${cat.nameEn} (${cat.nameAr})`}
                         </option>
                       ))}
                     </select>
+                    <FieldError message={fieldErrors.categoryId} />
                   </div>
 
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Title (EN) *
+                      {f.titleEnLabel}
                     </label>
                     <Input
-                      required
+                      dir="ltr"
+                      placeholder={f.titleEnPlaceholder}
                       value={formState.titleEn}
-                      onChange={(e) =>
-                        setFormState((p) => ({ ...p, titleEn: e.target.value }))
+                      onChange={(e) => {
+                        clearFieldError("titleEn");
+                        setFormState((p) => ({ ...p, titleEn: e.target.value }));
+                      }}
+                      className={
+                        fieldErrors.titleEn ? "border-rose-500/70" : undefined
                       }
                     />
+                    <FieldError message={fieldErrors.titleEn} />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Title (AR) *
+                      {f.titleArLabel}
                     </label>
                     <Input
-                      required
                       dir="rtl"
+                      placeholder={f.titleArPlaceholder}
                       value={formState.titleAr}
-                      onChange={(e) =>
-                        setFormState((p) => ({ ...p, titleAr: e.target.value }))
+                      onChange={(e) => {
+                        clearFieldError("titleAr");
+                        setFormState((p) => ({ ...p, titleAr: e.target.value }));
+                      }}
+                      className={
+                        fieldErrors.titleAr ? "border-rose-500/70" : undefined
                       }
                     />
+                    <FieldError message={fieldErrors.titleAr} />
                   </div>
 
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Audience Scope
+                      {f.scopeLabel}
                     </label>
                     <select
                       value={formState.scope}
@@ -573,18 +636,19 @@ export function ProjectsManager({
                       }
                       className="flex h-11 w-full rounded-lg border border-nc-border bg-nc-midnight px-3 text-sm text-white"
                     >
-                      <option value="AGENCY">AGENCY (Public Clients)</option>
+                      <option value="AGENCY">{f.scopeAgencyOption}</option>
                       <option value="ENGINEERING">
-                        ENGINEERING (/engineering only)
+                        {f.scopeEngineeringOption}
                       </option>
                     </select>
                   </div>
 
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Organization / Company
+                      {f.companyLabel}
                     </label>
                     <Input
+                      placeholder={f.companyPlaceholder}
                       value={formState.companyName}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -599,43 +663,56 @@ export function ProjectsManager({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Summary (EN) *
+                      {f.summaryEnLabel}
                     </label>
                     <Textarea
-                      required
+                      dir="ltr"
+                      placeholder={f.summaryEnPlaceholder}
                       value={formState.summaryEn}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        clearFieldError("summaryEn");
                         setFormState((p) => ({
                           ...p,
                           summaryEn: e.target.value,
-                        }))
+                        }));
+                      }}
+                      className={
+                        fieldErrors.summaryEn ? "border-rose-500/70" : undefined
                       }
                     />
+                    <FieldError message={fieldErrors.summaryEn} />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Summary (AR) *
+                      {f.summaryArLabel}
                     </label>
                     <Textarea
-                      required
                       dir="rtl"
+                      placeholder={f.summaryArPlaceholder}
                       value={formState.summaryAr}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        clearFieldError("summaryAr");
                         setFormState((p) => ({
                           ...p,
                           summaryAr: e.target.value,
-                        }))
+                        }));
+                      }}
+                      className={
+                        fieldErrors.summaryAr ? "border-rose-500/70" : undefined
                       }
                     />
+                    <FieldError message={fieldErrors.summaryAr} />
                   </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Challenge (EN)
+                      {f.challengeEnLabel}
                     </label>
                     <Textarea
+                      dir="ltr"
+                      placeholder={f.challengeEnPlaceholder}
                       value={formState.challengeEn}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -647,10 +724,11 @@ export function ProjectsManager({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Challenge (AR)
+                      {f.challengeArLabel}
                     </label>
                     <Textarea
                       dir="rtl"
+                      placeholder={f.challengeArPlaceholder}
                       value={formState.challengeAr}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -662,9 +740,11 @@ export function ProjectsManager({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Solution &amp; Impact (EN)
+                      {f.solutionEnLabel}
                     </label>
                     <Textarea
+                      dir="ltr"
+                      placeholder={f.solutionEnPlaceholder}
                       value={formState.solutionEn}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -676,10 +756,11 @@ export function ProjectsManager({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Solution &amp; Impact (AR)
+                      {f.solutionArLabel}
                     </label>
                     <Textarea
                       dir="rtl"
+                      placeholder={f.solutionArPlaceholder}
                       value={formState.solutionAr}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -694,9 +775,11 @@ export function ProjectsManager({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Metric Badge (EN)
+                      {f.metricsEnLabel}
                     </label>
                     <Input
+                      dir="ltr"
+                      placeholder={f.metricsEnPlaceholder}
                       value={formState.metricsEn}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -708,10 +791,11 @@ export function ProjectsManager({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Metric Badge (AR)
+                      {f.metricsArLabel}
                     </label>
                     <Input
                       dir="rtl"
+                      placeholder={f.metricsArPlaceholder}
                       value={formState.metricsAr}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -726,9 +810,11 @@ export function ProjectsManager({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Features (EN — 1 per line)
+                      {f.featuresEnLabel}
                     </label>
                     <Textarea
+                      dir="ltr"
+                      placeholder={f.featuresEnPlaceholder}
                       value={formState.featuresEnText}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -740,10 +826,11 @@ export function ProjectsManager({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Features (AR — 1 per line)
+                      {f.featuresArLabel}
                     </label>
                     <Textarea
                       dir="rtl"
+                      placeholder={f.featuresArPlaceholder}
                       value={formState.featuresArText}
                       onChange={(e) =>
                         setFormState((p) => ({
@@ -759,17 +846,24 @@ export function ProjectsManager({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Thumbnail URL / Path *
+                      {f.thumbnailLabel}
                     </label>
                     <div className="flex gap-2">
                       <Input
-                        required
+                        dir="ltr"
+                        placeholder={f.thumbnailPlaceholder}
                         value={formState.thumbnail}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          clearFieldError("thumbnail");
                           setFormState((p) => ({
                             ...p,
                             thumbnail: e.target.value,
-                          }))
+                          }));
+                        }}
+                        className={
+                          fieldErrors.thumbnail
+                            ? "border-rose-500/70"
+                            : undefined
                         }
                       />
                       <input
@@ -784,31 +878,38 @@ export function ProjectsManager({
                         variant="secondary"
                         disabled={uploadingImage}
                         onClick={() => fileInputRef.current?.click()}
-                        title="Upload image"
+                        title={f.uploadImageTitle}
                       >
                         <Upload className="h-4 w-4" />
                       </Button>
                     </div>
+                    <FieldError message={fieldErrors.thumbnail} />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-nc-muted">
-                      Live Demo URL (optional)
+                      {f.liveUrlLabel}
                     </label>
                     <Input
-                      type="url"
+                      type="text"
+                      dir="ltr"
                       value={formState.liveUrl}
-                      onChange={(e) =>
-                        setFormState((p) => ({ ...p, liveUrl: e.target.value }))
+                      onChange={(e) => {
+                        clearFieldError("liveUrl");
+                        setFormState((p) => ({ ...p, liveUrl: e.target.value }));
+                      }}
+                      placeholder={f.liveUrlPlaceholder}
+                      className={
+                        fieldErrors.liveUrl ? "border-rose-500/70" : undefined
                       }
-                      placeholder="https://..."
                     />
+                    <FieldError message={fieldErrors.liveUrl} />
                   </div>
                 </div>
 
                 {/* Technologies Selection */}
                 <div>
                   <label className="mb-2 block text-xs font-medium text-nc-muted">
-                    Technologies Used
+                    {f.technologiesLabel}
                   </label>
                   <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto rounded-xl border border-nc-border bg-nc-midnight p-3">
                     {technologies.map((tech) => {
@@ -835,7 +936,7 @@ export function ProjectsManager({
                 {isAdmin ? (
                   <div className="flex flex-wrap items-center gap-6 rounded-xl border border-nc-border bg-nc-midnight p-4">
                     <label className="flex items-center gap-2 text-xs font-medium text-white">
-                      <span>Status:</span>
+                      <span>{f.statusLabel}</span>
                       <select
                         value={formState.status}
                         onChange={(e) =>
@@ -846,8 +947,8 @@ export function ProjectsManager({
                         }
                         className="rounded-md border border-nc-border bg-nc-surface px-2.5 py-1 text-xs text-white"
                       >
-                        <option value="DRAFT">DRAFT</option>
-                        <option value="PUBLISHED">PUBLISHED</option>
+                        <option value="DRAFT">{f.statusDraft}</option>
+                        <option value="PUBLISHED">{f.statusPublished}</option>
                       </select>
                     </label>
 
@@ -862,7 +963,7 @@ export function ProjectsManager({
                           }))
                         }
                       />
-                      <span>Featured on Home</span>
+                      <span>{f.featuredOnHome}</span>
                     </label>
                   </div>
                 ) : null}

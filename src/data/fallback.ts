@@ -725,4 +725,70 @@ export const SEED_PROCESS_STEPS: ProcessStep[] = [
   },
 ];
 
-export const SEED_TESTIMONIALS: TestimonialDTO[] = [];
+export const SEED_TESTIMONIALS: TestimonialDTO[] = [
+  {
+    id: "seed-testimonial-1",
+    clientName: "أحمد المنصور — Ahmed Al-Mansour",
+    roleAr: "مؤسس علامة عطور — الرياض",
+    roleEn: "Luxury Fragrance Founder — Riyadh",
+    contentAr:
+      "سرعة المتجر على الموبايل وتجربة الشراء بالريال والدرهم والجنيه رفعت مبيعاتنا من أول أسبوع. فريق متعاون جداً في كل تفصيلة.",
+    contentEn:
+      "The store opens instantly on mobile, and seamless SAR/AED/EGP switching lifted our conversions from week one. Very responsive team.",
+    avatar: null,
+    isVisible: true,
+    projectId: null,
+  },
+  {
+    id: "seed-testimonial-2",
+    clientName: "كريم الشناوي — Karim El-Shenawy",
+    roleAr: "مدير مبيعات وتجارة إلكترونية — القاهرة",
+    roleEn: "E-Commerce Operations Lead — Cairo",
+    contentAr:
+      "الالتزام بموعد التسليم ووضوح لوحة التحكم خلّى فريق المبيعات يدير الطلبات اليومية بكل سهولة من غير أي تعقيد.",
+    contentEn:
+      "On-time delivery and a crystal-clear order dashboard made it effortless for our sales team to manage daily orders without friction.",
+    avatar: null,
+    isVisible: true,
+    projectId: null,
+  },
+  {
+    id: "seed-testimonial-3",
+    clientName: "سارة العتيبي — Sara Al-Otaibi",
+    roleAr: "مؤسسة متجر أزياء — جدة",
+    roleEn: "Boutique Brand Founder — Jeddah",
+    contentAr:
+      "التصميم طلع أفخم مما توقعنا ويعكس قيمة البراند فعلاً. أي تعديل احتجناه بعد الإطلاق تم تنفيذه في نفس اليوم.",
+    contentEn:
+      "The final look exceeded our expectations and truly reflects our brand value. Any post-launch tweak we requested was handled the same day.",
+    avatar: null,
+    isVisible: true,
+    projectId: null,
+  },
+  {
+    id: "seed-testimonial-4",
+    clientName: "د. طارق عبدالعزيز — Dr. Tarek Abdelaziz",
+    roleAr: "مدير مركز طبي متخصص — الإسكندرية",
+    roleEn: "Medical Center Director — Alexandria",
+    contentAr:
+      "تنظيم الحجوزات والتواصل السريع مع المرضى عبر واتساب وفر علينا ساعات شغل يومياً ورفع ثقة المراجعين في المركز.",
+    contentEn:
+      "Streamlined patient booking and direct WhatsApp coordination saved our reception hours every day and built immediate patient trust.",
+    avatar: null,
+    isVisible: true,
+    projectId: null,
+  },
+  {
+    id: "seed-testimonial-5",
+    clientName: "خالد النعيمي — Khaled Al-Nuaimi",
+    roleAr: "شريك مؤسس في شركة خدمات تجارية — دبي",
+    roleEn: "Co-Founder, Commercial Services — Dubai",
+    contentAr:
+      "تجربة احترافية من أول مكالمة وحتى الدعم بعد التسليم. الموقع سريع، واضح بالعربي والإنجليزي، ويجيب طلبات عملاء بشكل مستمر.",
+    contentEn:
+      "Professional experience from the first discovery call to post-launch support. Fast in both Arabic and English, and brings steady leads.",
+    avatar: null,
+    isVisible: true,
+    projectId: null,
+  },
+];
