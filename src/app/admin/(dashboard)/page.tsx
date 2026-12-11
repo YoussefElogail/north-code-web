@@ -8,12 +8,18 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ADMIN_DICT } from "@/lib/admin-i18n";
+import { getAdminLocale } from "@/lib/admin-locale";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminOverviewPage() {
-  const user = await getSessionUser();
+  const [user, locale] = await Promise.all([
+    getSessionUser(),
+    getAdminLocale(),
+  ]);
   const isAdmin = user?.role === "ADMIN";
+  const t = ADMIN_DICT[locale].overview;
 
   const [
     publishedCount,
@@ -35,34 +41,34 @@ export default async function AdminOverviewPage() {
         prisma.project.findMany({
           take: 5,
           orderBy: { updatedAt: "desc" },
-          include: { category: { select: { nameEn: true } } },
+          include: { category: { select: { nameAr: true, nameEn: true } } },
         }),
       ])
     : [0, 0, 0, 0, [], []];
 
   const kpis = [
     {
-      label: "Published Projects",
+      label: t.publishedProjects,
       value: publishedCount,
-      badge: "LIVE",
+      badge: t.liveBadge,
       icon: FolderKanban,
     },
     {
-      label: "Drafts Pending Review",
+      label: t.draftsPending,
       value: draftsCount,
-      badge: "PENDING",
+      badge: t.pendingBadge,
       icon: PencilRuler,
     },
     {
-      label: "New Client Inquiries",
+      label: t.newClientInquiries,
       value: newClientCount,
-      badge: "CLIENT",
+      badge: t.clientBadge,
       icon: Inbox,
     },
     {
-      label: "Recruiter Inquiries",
+      label: t.recruiterInquiries,
       value: recruiterCount,
-      badge: "PRIORITY",
+      badge: t.priorityBadge,
       icon: Briefcase,
     },
   ];
@@ -72,10 +78,10 @@ export default async function AdminOverviewPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-            Dashboard Overview &amp; Inquiries
+            {t.title}
           </h1>
           <p className="mt-1 text-sm text-nc-muted">
-            Internal CRM &amp; Portfolio Operations • Role:{" "}
+            {t.subtitle}{" "}
             <span className="font-semibold text-nc-lavender">{user?.role}</span>
           </p>
         </div>
@@ -85,12 +91,12 @@ export default async function AdminOverviewPage() {
             <Link href="/admin/cv">
               <Button variant="secondary" size="sm" className="gap-2">
                 <FileText className="h-4 w-4 text-nc-lavender" />
-                <span>Update CV</span>
+                <span>{t.updateCv}</span>
               </Button>
             </Link>
           ) : null}
           <Link href="/admin/projects">
-            <Button size="sm">+ Manage Projects</Button>
+            <Button size="sm">{t.manageProjects}</Button>
           </Link>
         </div>
       </div>
@@ -124,19 +130,19 @@ export default async function AdminOverviewPage() {
         <div className="rounded-2xl border border-nc-border bg-nc-surface p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-white">
-              Recent Inquiries
+              {t.recentInquiries}
             </h2>
             <Link
               href="/admin/inquiries"
               className="text-xs font-semibold text-nc-lavender hover:underline"
             >
-              Open Full Inbox →
+              {t.openInbox}
             </Link>
           </div>
 
           <div className="space-y-3">
             {recentInquiries.length === 0 ? (
-              <p className="text-sm text-nc-muted">No inquiries recorded yet.</p>
+              <p className="text-sm text-nc-muted">{t.noInquiries}</p>
             ) : (
               recentInquiries.map((inq) => (
                 <div
@@ -153,7 +159,7 @@ export default async function AdminOverviewPage() {
                       </span>
                     </div>
                     <p className="text-xs text-nc-muted">
-                      {inq.projectType} • {inq.budgetRange || "Flexible"}
+                      {inq.projectType} • {inq.budgetRange || "—"}
                     </p>
                   </div>
                   <Badge variant={inq.status === "NEW" ? "gradient" : "outline"}>
@@ -168,13 +174,13 @@ export default async function AdminOverviewPage() {
         <div className="rounded-2xl border border-nc-border bg-nc-surface p-6 lg:col-span-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-white">
-              Portfolio Status
+              {t.portfolioStatus}
             </h2>
             <Link
               href="/admin/projects"
               className="text-xs font-semibold text-nc-lavender hover:underline"
             >
-              Manage All →
+              {t.manageAll}
             </Link>
           </div>
 
@@ -186,10 +192,11 @@ export default async function AdminOverviewPage() {
               >
                 <div>
                   <p className="text-sm font-medium text-white">
-                    {proj.titleEn}
+                    {locale === "ar" ? proj.titleAr : proj.titleEn}
                   </p>
                   <p className="text-xs text-nc-muted">
-                    {proj.scope} • {proj.category.nameEn}
+                    {proj.scope} •{" "}
+                    {locale === "ar" ? proj.category.nameAr : proj.category.nameEn}
                   </p>
                 </div>
                 <Badge

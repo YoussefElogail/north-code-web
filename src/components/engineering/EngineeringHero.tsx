@@ -24,12 +24,13 @@ function LinkedInIcon({ className }: { className?: string }) {
 
 export async function EngineeringHero({
   locale,
-  cvUrl = siteConfig.personal.cvPath,
+  cvUrl = "/api/cv/download",
 }: {
   locale: Locale;
   cvUrl?: string;
 }) {
   const t = await getTranslations({ locale, namespace: "Engineering" });
+  const downloadHref = cvUrl ? "/api/cv/download" : "/api/cv/download";
 
   const fullName =
     locale === "ar"
@@ -66,9 +67,8 @@ export async function EngineeringHero({
         {/* Recruiter Quick Actions — strictly Personal channels */}
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <a
-            href={cvUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={downloadHref}
+            download="Youssef-El-Ogail-CV.pdf"
           >
             <Button className="gap-2">
               <FileDown className="h-4 w-4" />

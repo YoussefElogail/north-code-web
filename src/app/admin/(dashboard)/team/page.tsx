@@ -3,14 +3,20 @@ import {
   TeamManager,
   type TeamMemberRow,
 } from "@/components/admin/TeamManager";
+import { ADMIN_DICT } from "@/lib/admin-i18n";
+import { getAdminLocale } from "@/lib/admin-locale";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminTeamPage() {
-  const user = await getSessionUser();
+  const [user, locale] = await Promise.all([
+    getSessionUser(),
+    getAdminLocale(),
+  ]);
   if (!user || user.role !== "ADMIN") {
     redirect("/admin");
   }
+  const t = ADMIN_DICT[locale].team;
 
   const rows = prisma
     ? await prisma.user.findMany({
@@ -39,15 +45,12 @@ export default async function AdminTeamPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-          Team &amp; Role Access
+          {t.title}
         </h1>
-        <p className="mt-1 text-sm text-nc-muted">
-          Manage Admin and Assistant accounts. Deactivating an account revokes
-          access immediately.
-        </p>
+        <p className="mt-1 text-sm text-nc-muted">{t.subtitle}</p>
       </div>
 
-      <TeamManager members={members} currentUserId={user.userId} />
+      <TeamManager members={members} currentUserId={user.userId} locale={locale} />
     </div>
   );
 }

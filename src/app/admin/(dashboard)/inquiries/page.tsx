@@ -2,11 +2,17 @@ import {
   InquiriesManager,
   type AdminInquiryRow,
 } from "@/components/admin/InquiriesManager";
+import { ADMIN_DICT } from "@/lib/admin-i18n";
+import { getAdminLocale } from "@/lib/admin-locale";
 import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminInquiriesPage() {
-  const user = await requireStaff();
+  const [user, locale] = await Promise.all([
+    requireStaff(),
+    getAdminLocale(),
+  ]);
+  const t = ADMIN_DICT[locale].inquiries;
 
   const rows = prisma
     ? await prisma.inquiry.findMany({
@@ -35,15 +41,16 @@ export default async function AdminInquiriesPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-          Inquiries CRM Inbox
+          {t.title}
         </h1>
-        <p className="mt-1 text-sm text-nc-muted">
-          Track client &amp; recruiter leads, update pipeline status, and save
-          internal follow-up notes.
-        </p>
+        <p className="mt-1 text-sm text-nc-muted">{t.subtitle}</p>
       </div>
 
-      <InquiriesManager inquiries={serialized} userRole={user.role} />
+      <InquiriesManager
+        inquiries={serialized}
+        userRole={user.role}
+        locale={locale}
+      />
     </div>
   );
 }

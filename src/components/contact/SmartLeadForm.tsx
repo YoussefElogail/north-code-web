@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   BUDGET_RANGE_OPTIONS,
-  inquirySchema,
+  createInquirySchema,
   PROJECT_TYPE_OPTIONS,
   PROJECT_TYPE_VALUES,
   type InquiryFormValues,
@@ -65,9 +65,10 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
   } | null>(null);
 
   const ArrowIcon = locale === "ar" ? ArrowLeft : ArrowRight;
+  const localizedSchema = useMemo(() => createInquirySchema(locale), [locale]);
 
   const form = useForm<InquiryFormValues>({
-    resolver: zodResolver(inquirySchema),
+    resolver: zodResolver(localizedSchema),
     defaultValues: {
       name: "",
       phone: "",

@@ -15,8 +15,10 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { AdminLangSwitcher } from "@/components/admin/AdminLangSwitcher";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Badge } from "@/components/ui/badge";
+import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/portfolio";
 
@@ -26,12 +28,14 @@ interface AdminSidebarProps {
     email: string;
     role: UserRole;
   };
+  locale: AdminLocale;
   projectsCount: number;
   newInquiriesCount: number;
 }
 
 export function AdminSidebar({
   user,
+  locale,
   projectsCount,
   newInquiriesCount,
 }: AdminSidebarProps) {
@@ -40,24 +44,25 @@ export function AdminSidebar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isAdmin = user.role === "ADMIN";
+  const t = ADMIN_DICT[locale].sidebar;
 
   const navItems = [
     {
       href: "/admin",
-      label: "Overview",
+      label: t.overview,
       icon: LayoutDashboard,
       visible: true,
     },
     {
       href: "/admin/projects",
-      label: "Projects",
+      label: t.projects,
       icon: FolderKanban,
       badge: projectsCount,
       visible: true,
     },
     {
       href: "/admin/inquiries",
-      label: "Inquiries Inbox",
+      label: t.inquiries,
       icon: Inbox,
       badge: newInquiriesCount > 0 ? newInquiriesCount : undefined,
       highlightBadge: newInquiriesCount > 0,
@@ -65,25 +70,25 @@ export function AdminSidebar({
     },
     {
       href: "/admin/cv",
-      label: "CV Manager",
+      label: t.cv,
       icon: FileText,
       visible: isAdmin,
     },
     {
       href: "/admin/taxonomy",
-      label: "Categories & Stack",
+      label: t.taxonomy,
       icon: Tags,
       visible: isAdmin,
     },
     {
       href: "/admin/testimonials",
-      label: "Testimonials",
+      label: t.testimonials,
       icon: MessageSquareQuote,
       visible: isAdmin,
     },
     {
       href: "/admin/team",
-      label: "Team & Roles",
+      label: t.team,
       icon: Users,
       visible: isAdmin,
     },
@@ -98,10 +103,11 @@ export function AdminSidebar({
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div>
-        <div className="mb-6 flex items-center justify-between px-2 pt-1">
+        <div className="mb-6 flex items-center justify-between gap-2 px-1 pt-1">
           <Link href="/admin" onClick={() => setMobileOpen(false)}>
-            <BrandLogo size="sm" showTagline tagline="ADMIN CRM" />
+            <BrandLogo size="sm" showTagline tagline={t.tagline} />
           </Link>
+          <AdminLangSwitcher locale={locale} />
         </div>
 
         <nav className="space-y-1">
@@ -159,17 +165,19 @@ export function AdminSidebar({
             <p className="truncate text-sm font-semibold text-white">
               {user.name}
             </p>
-            <p className="truncate text-[11px] text-nc-muted">{user.email}</p>
+            <p dir="ltr" className="truncate text-[11px] text-nc-muted">
+              {user.email}
+            </p>
           </div>
           <Badge variant={isAdmin ? "gradient" : "amber"}>{user.role}</Badge>
         </div>
 
         <div className="mt-3 flex items-center justify-between border-t border-nc-border pt-3">
           <Link
-            href="/ar"
+            href={`/${locale}`}
             className="text-xs text-nc-muted transition-colors hover:text-white"
           >
-            View Live Site ↗
+            {t.viewLiveSite}
           </Link>
           <button
             type="button"
@@ -177,7 +185,7 @@ export function AdminSidebar({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-300 transition-colors hover:text-rose-200 cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span>Sign out</span>
+            <span>{t.signOut}</span>
           </button>
         </div>
       </div>
@@ -189,14 +197,17 @@ export function AdminSidebar({
       {/* Mobile Header */}
       <div className="flex h-14 items-center justify-between border-b border-nc-border bg-nc-surface px-4 lg:hidden">
         <BrandLogo size="sm" />
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle admin menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-nc-border bg-nc-midnight text-white cursor-pointer"
-        >
-          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <AdminLangSwitcher locale={locale} />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle admin menu"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-nc-border bg-nc-midnight text-white cursor-pointer"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
@@ -206,14 +217,14 @@ export function AdminSidebar({
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 h-full w-64 border-r border-nc-border bg-nc-surface">
+          <aside className="relative z-10 h-full w-64 border-e border-nc-border bg-nc-surface">
             {sidebarContent}
           </aside>
         </div>
       ) : null}
 
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-nc-border bg-nc-surface lg:block">
+      <aside className="hidden w-64 shrink-0 border-e border-nc-border bg-nc-surface lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
     </>

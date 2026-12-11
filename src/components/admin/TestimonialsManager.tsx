@@ -13,14 +13,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
 import type { TestimonialDTO } from "@/types/portfolio";
 
 export function TestimonialsManager({
   testimonials,
   projects,
+  locale,
 }: {
   testimonials: TestimonialDTO[];
   projects: Array<{ id: string; titleEn: string }>;
+  locale: AdminLocale;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -31,6 +34,8 @@ export function TestimonialsManager({
   const [contentEn, setContentEn] = useState("");
   const [contentAr, setContentAr] = useState("");
   const [projectId, setProjectId] = useState("");
+
+  const t = ADMIN_DICT[locale].testimonials;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +53,7 @@ export function TestimonialsManager({
         toast.error(res.error);
         return;
       }
-      toast.success("Testimonial added");
+      toast.success(locale === "ar" ? "تمت إضافة التقييم" : "Testimonial added");
       setClientName("");
       setRoleEn("");
       setRoleAr("");
@@ -66,11 +71,11 @@ export function TestimonialsManager({
         className="space-y-4 rounded-2xl border border-nc-border bg-nc-surface p-6 lg:col-span-5"
       >
         <h2 className="font-display text-lg font-bold text-white">
-          Add Verified Client Testimonial
+          {t.addTitle}
         </h2>
         <Input
           required
-          placeholder="Client Full Name"
+          placeholder={locale === "ar" ? "اسم العميل" : "Client Full Name"}
           value={clientName}
           onChange={(e) => setClientName(e.target.value)}
         />
@@ -94,7 +99,9 @@ export function TestimonialsManager({
           onChange={(e) => setProjectId(e.target.value)}
           className="flex h-11 w-full rounded-lg border border-nc-border bg-nc-midnight px-3 text-sm text-white"
         >
-          <option value="">Linked Project (Optional)</option>
+          <option value="">
+            {locale === "ar" ? "مشروع مرتبط (اختياري)" : "Linked Project (Optional)"}
+          </option>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.titleEn}
@@ -116,15 +123,14 @@ export function TestimonialsManager({
         />
         <Button type="submit" disabled={isPending} className="w-full gap-2">
           <Plus className="h-4 w-4" />
-          <span>Save Testimonial</span>
+          <span>{t.saveBtn}</span>
         </Button>
       </form>
 
       <div className="space-y-4 lg:col-span-7">
         {testimonials.length === 0 ? (
           <div className="rounded-2xl border border-nc-border bg-nc-surface p-8 text-center text-sm text-nc-muted">
-            No testimonials added yet. When visible testimonials exist, they
-            automatically replace the North Code Standards fallback on Home.
+            {t.empty}
           </div>
         ) : (
           testimonials.map((item) => (
@@ -141,7 +147,7 @@ export function TestimonialsManager({
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={item.isVisible ? "emerald" : "amber"}>
-                    {item.isVisible ? "Visible" : "Hidden"}
+                    {item.isVisible ? t.visible : t.hidden}
                   </Badge>
                   <Button
                     type="button"

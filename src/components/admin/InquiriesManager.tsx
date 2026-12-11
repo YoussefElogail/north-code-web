@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
 import type { InquirySource, InquiryStatus, UserRole } from "@/types/portfolio";
 
@@ -62,9 +63,11 @@ function getStatusBadgeVariant(status: InquiryStatus) {
 export function InquiriesManager({
   inquiries,
   userRole,
+  locale,
 }: {
   inquiries: AdminInquiryRow[];
   userRole: UserRole;
+  locale: AdminLocale;
 }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -75,6 +78,8 @@ export function InquiriesManager({
   const [isPending, startTransition] = useTransition();
 
   const isAdmin = userRole === "ADMIN";
+  const t = ADMIN_DICT[locale].inquiries;
+  const isRtl = locale === "ar";
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -108,7 +113,7 @@ export function InquiriesManager({
         toast.error(res.error);
         return;
       }
-      toast.success(`Updated ${selected.referenceCode}`);
+      toast.success(`${t.updatedToast} (${selected.referenceCode})`);
       setSelected((prev) =>
         prev ? { ...prev, status: draftStatus, notes: draftNotes } : null
       );
@@ -124,40 +129,46 @@ export function InquiriesManager({
         toast.error(res.error);
         return;
       }
-      toast.success(`Deleted ${refCode}`);
+      toast.success(`${t.deletedToast} (${refCode})`);
       setSelected(null);
       router.refresh();
     });
   };
+
+  const filterButtons: Array<{ key: "ALL" | InquirySource; label: string }> = [
+    { key: "ALL", label: t.all },
+    { key: "CLIENT", label: t.client },
+    { key: "RECRUITER", label: t.recruiter },
+  ];
 
   return (
     <div className="space-y-5">
       {/* Toolbar */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="relative max-w-sm flex-1">
-          <Search className="pointer-events-none absolute top-3 left-3.5 h-4 w-4 text-nc-muted" />
+          <Search className="pointer-events-none absolute top-3 start-3.5 h-4 w-4 text-nc-muted" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by code (NC-4821), name, or company..."
-            className="pl-10"
+            placeholder={t.searchPlaceholder}
+            className="ps-10"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          {(["ALL", "CLIENT", "RECRUITER"] as const).map((src) => (
+          {filterButtons.map((src) => (
             <button
-              key={src}
+              key={src.key}
               type="button"
-              onClick={() => setSourceFilter(src)}
+              onClick={() => setSourceFilter(src.key)}
               className={cn(
                 "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
-                sourceFilter === src
+                sourceFilter === src.key
                   ? "border-nc-violet bg-nc-violet/15 text-white"
                   : "border-nc-border bg-nc-surface text-nc-muted hover:text-white"
               )}
             >
-              {src}
+              {src.label}
             </button>
           ))}
         </div>
@@ -166,16 +177,16 @@ export function InquiriesManager({
       {/* Full-Width Inquiries CRM Table */}
       <div className="overflow-hidden rounded-2xl border border-nc-border bg-nc-surface">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="border-b border-nc-border bg-nc-midnight/70 text-[11px] font-semibold tracking-wider text-nc-muted uppercase">
               <tr>
-                <th className="px-4 py-3.5">Ref Code</th>
-                <th className="px-4 py-3.5">Lead / Contact</th>
-                <th className="px-4 py-3.5">Source</th>
-                <th className="px-4 py-3.5">Type &amp; Budget</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-4 py-3.5">Date</th>
-                <th className="px-4 py-3.5 text-right">Action</th>
+                <th className="px-4 py-3.5">{t.refCode}</th>
+                <th className="px-4 py-3.5">{t.leadContact}</th>
+                <th className="px-4 py-3.5">{t.source}</th>
+                <th className="px-4 py-3.5">{t.typeBudget}</th>
+                <th className="px-4 py-3.5">{t.status}</th>
+                <th className="px-4 py-3.5">{t.date}</th>
+                <th className="px-4 py-3.5 text-end">{t.action}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-nc-border/70">
@@ -211,16 +222,16 @@ export function InquiriesManager({
                   </td>
                   <td className="px-4 py-3.5">
                     <Badge variant={getStatusBadgeVariant(row.status)}>
-                      {row.status}
+                      {t.statuses[row.status]}
                     </Badge>
                   </td>
                   <td className="px-4 py-3.5 text-xs text-nc-muted">
-                    {new Date(row.createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })}
+                    {new Date(row.createdAt).toLocaleDateString(
+                      isRtl ? "ar-EG" : "en-US",
+                      { month: "short", day: "numeric" }
+                    )}
                   </td>
-                  <td className="px-4 py-3.5 text-right">
+                  <td className="px-4 py-3.5 text-end">
                     <Button
                       type="button"
                       size="sm"
@@ -230,7 +241,7 @@ export function InquiriesManager({
                         openDrawer(row);
                       }}
                     >
-                      Inspect
+                      {t.inspect}
                     </Button>
                   </td>
                 </tr>
@@ -241,7 +252,7 @@ export function InquiriesManager({
                     colSpan={7}
                     className="px-4 py-12 text-center text-sm text-nc-muted"
                   >
-                    No inquiries match your filter.
+                    {t.empty}
                   </td>
                 </tr>
               ) : null}
@@ -250,7 +261,7 @@ export function InquiriesManager({
         </div>
       </div>
 
-      {/* Overlay Slide-Over Sheet — preserves 100% table width */}
+      {/* Overlay Slide-Over Sheet */}
       <AnimatePresence>
         {selected ? (
           <div className="fixed inset-0 z-50 flex justify-end">
@@ -262,11 +273,11 @@ export function InquiriesManager({
               className="fixed inset-0 bg-black/65 backdrop-blur-sm"
             />
             <motion.aside
-              initial={{ x: "100%" }}
+              initial={{ x: isRtl ? "-100%" : "100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "100%" }}
+              exit={{ x: isRtl ? "-100%" : "100%" }}
               transition={{ type: "spring", damping: 32, stiffness: 320 }}
-              className="relative z-10 flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-nc-border bg-nc-surface p-6 shadow-2xl"
+              className="relative z-10 flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-s border-nc-border bg-nc-surface p-6 shadow-2xl"
             >
               <div className="space-y-5">
                 <div className="flex items-center justify-between border-b border-nc-border pb-4">
@@ -296,16 +307,22 @@ export function InquiriesManager({
                     </p>
                   ) : null}
                   <div className="mt-3 space-y-1.5 text-xs text-nc-muted">
-                    <p>Phone / WhatsApp: {selected.phone}</p>
+                    <p>
+                      {t.phoneLabel}{" "}
+                      <span dir="ltr">{selected.phone}</span>
+                    </p>
                     {selected.email ? (
                       <p className="flex items-center gap-1.5">
                         <Mail className="h-3.5 w-3.5" />
-                        <span>{selected.email}</span>
+                        <span dir="ltr">{selected.email}</span>
                       </p>
                     ) : null}
                     <p>
-                      Type: <strong className="text-white">{selected.projectType}</strong>{" "}
-                      • Budget:{" "}
+                      {t.typeLabel}{" "}
+                      <strong className="text-white">
+                        {selected.projectType}
+                      </strong>{" "}
+                      • {t.budgetLabel}{" "}
                       <strong className="text-white">
                         {selected.budgetRange || "—"}
                       </strong>
@@ -315,11 +332,9 @@ export function InquiriesManager({
                   <a
                     href={buildWhatsAppUrl(
                       selected.phone,
-                      `Hello ${selected.name}, regarding your ${selected.referenceCode} inquiry with ${
-                        selected.source === "RECRUITER"
-                          ? "Youssef El-Ogail"
-                          : "North Code"
-                      }:`
+                      isRtl
+                        ? `مرحباً ${selected.name}، بخصوص طلبك رقم ${selected.referenceCode}:`
+                        : `Hello ${selected.name}, regarding your ${selected.referenceCode} inquiry:`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -327,14 +342,14 @@ export function InquiriesManager({
                   >
                     <Button variant="secondary" size="sm" className="w-full gap-2">
                       <MessageCircle className="h-4 w-4 text-emerald-400" />
-                      <span>WhatsApp Quick-Reply</span>
+                      <span>{t.whatsappReply}</span>
                     </Button>
                   </a>
                 </div>
 
                 <div className="rounded-xl border border-nc-border bg-nc-midnight p-4">
                   <p className="mb-1.5 font-mono text-[11px] font-semibold text-nc-lavender uppercase">
-                    Inquiry Message
+                    {t.messageTitle}
                   </p>
                   <p className="whitespace-pre-line text-sm leading-relaxed text-white/90">
                     {selected.message}
@@ -343,7 +358,7 @@ export function InquiriesManager({
 
                 <div>
                   <p className="mb-2 font-mono text-[11px] font-semibold text-nc-lavender uppercase">
-                    Pipeline Status
+                    {t.pipelineTitle}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {STATUS_LIST.map((status) => (
@@ -358,7 +373,7 @@ export function InquiriesManager({
                             : "border-nc-border bg-nc-midnight text-nc-muted hover:text-white"
                         )}
                       >
-                        {status}
+                        {t.statuses[status]}
                       </button>
                     ))}
                   </div>
@@ -369,13 +384,13 @@ export function InquiriesManager({
                     htmlFor="internal-notes"
                     className="mb-2 block font-mono text-[11px] font-semibold text-nc-lavender uppercase"
                   >
-                    Internal Follow-Up Notes
+                    {t.notesLabel}
                   </label>
                   <Textarea
                     id="internal-notes"
                     value={draftNotes}
                     onChange={(e) => setDraftNotes(e.target.value)}
-                    placeholder="Add discovery call notes, pricing sent, next action..."
+                    placeholder={t.notesPlaceholder}
                   />
                 </div>
               </div>
@@ -387,7 +402,7 @@ export function InquiriesManager({
                   onClick={handleSave}
                   className="flex-1"
                 >
-                  {isPending ? "Saving..." : "Save Status & Notes"}
+                  {isPending ? t.saving : t.saveBtn}
                 </Button>
                 {isAdmin ? (
                   <Button

@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { buildWhatsAppUrl, generateReferenceCode } from "@/lib/utils";
 import {
-  inquirySchema,
+  createInquirySchema,
   PROJECT_TYPE_OPTIONS,
   type InquiryFormValues,
 } from "@/lib/validations/inquiry";
@@ -36,12 +36,17 @@ export type SubmitInquiryResult =
 export async function submitInquiryAction(
   rawInput: InquiryFormValues
 ): Promise<SubmitInquiryResult> {
-  const parsed = inquirySchema.safeParse(rawInput);
+  const activeLocale = rawInput.locale === "en" ? "en" : "ar";
+  const parsed = createInquirySchema(activeLocale).safeParse(rawInput);
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];
     return {
       ok: false,
-      error: firstIssue?.message ?? "Please verify all required fields.",
+      error:
+        firstIssue?.message ??
+        (activeLocale === "ar"
+          ? "يرجى التحقق من الحقول المطلوبة."
+          : "Please verify all required fields."),
     };
   }
 

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { getAdminLocale } from "@/lib/admin-locale";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -10,7 +11,10 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getSessionUser();
+  const [user, locale] = await Promise.all([
+    getSessionUser(),
+    getAdminLocale(),
+  ]);
   if (!user) {
     redirect("/admin/login");
   }
@@ -26,6 +30,7 @@ export default async function AdminDashboardLayout({
     <div className="flex min-h-screen flex-col bg-nc-midnight lg:flex-row">
       <AdminSidebar
         user={user}
+        locale={locale}
         projectsCount={projectsCount}
         newInquiriesCount={newInquiriesCount}
       />

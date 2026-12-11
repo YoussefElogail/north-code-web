@@ -1,14 +1,20 @@
 import { redirect } from "next/navigation";
 import { TaxonomyManager } from "@/components/admin/TaxonomyManager";
+import { ADMIN_DICT } from "@/lib/admin-i18n";
+import { getAdminLocale } from "@/lib/admin-locale";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { CategoryDTO, TechCategoryDTO } from "@/types/portfolio";
 
 export default async function AdminTaxonomyPage() {
-  const user = await getSessionUser();
+  const [user, locale] = await Promise.all([
+    getSessionUser(),
+    getAdminLocale(),
+  ]);
   if (!user || user.role !== "ADMIN") {
     redirect("/admin");
   }
+  const t = ADMIN_DICT[locale].taxonomy;
 
   const [categoryRows, techLayerRows] = prisma
     ? await Promise.all([
@@ -33,12 +39,12 @@ export default async function AdminTaxonomyPage() {
     nameAr: layer.nameAr,
     nameEn: layer.nameEn,
     order: layer.order,
-    technologies: layer.technologies.map((t) => ({
-      id: t.id,
-      name: t.name,
-      icon: t.icon,
-      isHighlighted: t.isHighlighted,
-      techCategoryId: t.techCategoryId,
+    technologies: layer.technologies.map((tech) => ({
+      id: tech.id,
+      name: tech.name,
+      icon: tech.icon,
+      isHighlighted: tech.isHighlighted,
+      techCategoryId: tech.techCategoryId,
     })),
   }));
 
@@ -46,17 +52,15 @@ export default async function AdminTaxonomyPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-          Categories &amp; Tech Stack
+          {t.title}
         </h1>
-        <p className="mt-1 text-sm text-nc-muted">
-          Manage project filter categories and architectural stack layers for{" "}
-          <code>/engineering</code>.
-        </p>
+        <p className="mt-1 text-sm text-nc-muted">{t.subtitle}</p>
       </div>
 
       <TaxonomyManager
         categories={categories}
         techCategories={techCategories}
+        locale={locale}
       />
     </div>
   );

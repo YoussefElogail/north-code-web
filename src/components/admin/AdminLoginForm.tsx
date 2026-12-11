@@ -4,15 +4,25 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Lock } from "lucide-react";
 import { toast } from "sonner";
+import { AdminLangSwitcher } from "@/components/admin/AdminLangSwitcher";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
 
-export function AdminLoginForm({ dbConfigured }: { dbConfigured: boolean }) {
+export function AdminLoginForm({
+  dbConfigured,
+  locale,
+}: {
+  dbConfigured: boolean;
+  locale: AdminLocale;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const t = ADMIN_DICT[locale].login;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -30,11 +40,11 @@ export function AdminLoginForm({ dbConfigured }: { dbConfigured: boolean }) {
         return;
       }
 
-      toast.success("Signed in to North Code Admin");
+      toast.success(t.successToast);
       router.push("/admin");
       router.refresh();
     } catch {
-      toast.error("Network error while signing in.");
+      toast.error(t.networkError);
     } finally {
       setLoading(false);
     }
@@ -42,26 +52,24 @@ export function AdminLoginForm({ dbConfigured }: { dbConfigured: boolean }) {
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-nc-border bg-nc-surface p-8 shadow-[0_0_40px_rgba(124,58,237,0.18)]">
+      <div className="mb-4 flex justify-end">
+        <AdminLangSwitcher locale={locale} />
+      </div>
+
       <div className="mb-6 flex flex-col items-center text-center">
         <BrandLogo size="md" />
         <h1 className="mt-5 font-display text-2xl font-bold text-white">
-          Admin & CRM Portal
+          {t.title}
         </h1>
-        <p className="mt-1.5 text-sm text-nc-muted">
-          Role-based workspace for North Code operations
-        </p>
+        <p className="mt-1.5 text-sm text-nc-muted">{t.subtitle}</p>
       </div>
 
       {!dbConfigured ? (
         <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <div>
-            <p className="font-semibold">Database not connected yet</p>
-            <p className="mt-1 text-amber-200/80">
-              Add your Supabase <code>DATABASE_URL</code> &amp;{" "}
-              <code>DIRECT_URL</code> to <code>.env</code>, then run{" "}
-              <code>npm run db:push</code> and <code>npm run db:seed</code>.
-            </p>
+            <p className="font-semibold">{t.dbWarningTitle}</p>
+            <p className="mt-1 text-amber-200/80">{t.dbWarningBody}</p>
           </div>
         </div>
       ) : null}
@@ -72,14 +80,15 @@ export function AdminLoginForm({ dbConfigured }: { dbConfigured: boolean }) {
             htmlFor="admin-email"
             className="mb-1.5 block text-xs font-medium text-nc-muted"
           >
-            Email
+            {t.emailLabel}
           </label>
           <Input
             id="admin-email"
             type="email"
+            dir="ltr"
             required
             autoComplete="email"
-            placeholder="youssef.elogail0@gmail.com"
+            placeholder={t.emailPlaceholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -90,11 +99,12 @@ export function AdminLoginForm({ dbConfigured }: { dbConfigured: boolean }) {
             htmlFor="admin-password"
             className="mb-1.5 block text-xs font-medium text-nc-muted"
           >
-            Password
+            {t.passwordLabel}
           </label>
           <Input
             id="admin-password"
             type="password"
+            dir="ltr"
             required
             autoComplete="current-password"
             placeholder="••••••••"
@@ -110,7 +120,7 @@ export function AdminLoginForm({ dbConfigured }: { dbConfigured: boolean }) {
           className="mt-2 w-full gap-2"
         >
           <Lock className="h-4 w-4" />
-          <span>{loading ? "Signing in..." : "Sign In"}</span>
+          <span>{loading ? t.signingIn : t.signIn}</span>
         </Button>
       </form>
     </div>

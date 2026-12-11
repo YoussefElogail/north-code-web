@@ -11,15 +11,16 @@ import { Link } from "@/i18n/navigation";
  */
 export async function EngineeringHeader({
   locale,
-  cvUrl = siteConfig.personal.cvPath,
+  cvUrl = "/api/cv/download",
 }: {
   locale: string;
   cvUrl?: string;
 }) {
   const t = await getTranslations({ locale, namespace: "Engineering" });
+  const downloadHref = cvUrl ? "/api/cv/download" : "/api/cv/download";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-nc-border bg-nc-midnight/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-nc-border bg-nc-midnight/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           <Link
@@ -37,9 +38,8 @@ export async function EngineeringHeader({
         <div className="flex items-center gap-2.5">
           <LanguageSwitcher />
           <a
-            href={cvUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={downloadHref}
+            download="Youssef-El-Ogail-CV.pdf"
           >
             <Button size="sm" className="gap-1.5">
               <FileDown className="h-3.5 w-3.5" />

@@ -21,14 +21,30 @@ export function Navbar() {
   const tCommon = useTranslations("Common");
 
   const navItems = [
-    { href: "/#services", label: tNav("services"), match: "/#services" },
-    { href: "/projects", label: tNav("work"), match: "/projects" },
-    { href: "/#process", label: tNav("process"), match: "/#process" },
-    { href: "/contact", label: tNav("contact"), match: "/contact" },
+    { href: "/#services", hash: "services", label: tNav("services"), match: "/#services" },
+    { href: "/projects", hash: null, label: tNav("work"), match: "/projects" },
+    { href: "/#process", hash: "process", label: tNav("process"), match: "/#process" },
+    { href: "/contact", hash: null, label: tNav("contact"), match: "/contact" },
   ] as const;
 
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    hash: string | null
+  ) => {
+    setMobileOpen(false);
+    if (!hash || pathname !== "/") {
+      return;
+    }
+    const target = document.getElementById(hash);
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.history.replaceState(null, "", `#${hash}`);
+    }
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b border-nc-border/90 bg-nc-midnight/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-nc-border/90 bg-nc-midnight/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="shrink-0" onClick={() => setMobileOpen(false)}>
           <BrandLogo size="sm" />
@@ -48,6 +64,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={(e) => handleNavClick(e, item.hash)}
                 className={cn(
                   "text-sm font-medium transition-colors",
                   isActive
@@ -98,7 +115,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(e) => handleNavClick(e, item.hash)}
                   className="rounded-lg px-3 py-2.5 text-sm font-medium text-nc-muted transition-colors hover:bg-nc-surface hover:text-white"
                 >
                   {item.label}

@@ -8,7 +8,7 @@ export async function ProcessSection({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "Process" });
 
   return (
-    <section id="process" className="border-t border-nc-border/60 py-20 sm:py-24">
+    <section id="process" className="scroll-mt-20 border-t border-nc-border/60 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="mb-12 max-w-2xl">
           <span className="text-xs font-semibold tracking-[0.14em] text-nc-lavender uppercase">

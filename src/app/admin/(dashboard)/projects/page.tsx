@@ -1,10 +1,16 @@
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
+import { ADMIN_DICT } from "@/lib/admin-i18n";
+import { getAdminLocale } from "@/lib/admin-locale";
 import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { CategoryDTO, ProjectDTO, TechnologyDTO } from "@/types/portfolio";
 
 export default async function AdminProjectsPage() {
-  const user = await requireStaff();
+  const [user, locale] = await Promise.all([
+    requireStaff(),
+    getAdminLocale(),
+  ]);
+  const t = ADMIN_DICT[locale].projects;
 
   const [projectRows, categoryRows, techRows] = prisma
     ? await Promise.all([
@@ -77,24 +83,21 @@ export default async function AdminProjectsPage() {
     order: c.order,
   }));
 
-  const technologies: TechnologyDTO[] = techRows.map((t) => ({
-    id: t.id,
-    name: t.name,
-    icon: t.icon,
-    isHighlighted: t.isHighlighted,
-    techCategoryId: t.techCategoryId,
+  const technologies: TechnologyDTO[] = techRows.map((tech) => ({
+    id: tech.id,
+    name: tech.name,
+    icon: tech.icon,
+    isHighlighted: tech.isHighlighted,
+    techCategoryId: tech.techCategoryId,
   }));
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-          Projects Management
+          {t.title}
         </h1>
-        <p className="mt-1 text-sm text-nc-muted">
-          Create, edit, and organize North Code client case studies and
-          engineering portfolio entries.
-        </p>
+        <p className="mt-1 text-sm text-nc-muted">{t.subtitle}</p>
       </div>
 
       <ProjectsManager
@@ -102,6 +105,7 @@ export default async function AdminProjectsPage() {
         categories={categories}
         technologies={technologies}
         userRole={user.role}
+        locale={locale}
       />
     </div>
   );

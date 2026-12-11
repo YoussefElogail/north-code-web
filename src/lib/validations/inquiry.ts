@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Locale } from "@/types/portfolio";
 
 export const PROJECT_TYPE_VALUES = [
   "ecommerce",
@@ -48,35 +49,64 @@ export const BUDGET_RANGE_OPTIONS: Array<{
   { value: "Flexible / Not sure", labelAr: "مرن / غير محدد", labelEn: "Flexible / Not sure" },
 ];
 
-export const inquirySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, { message: "Name must be at least 2 characters" })
-    .max(100),
-  phone: z
-    .string()
-    .trim()
-    .min(7, { message: "Please provide a valid phone or WhatsApp number" })
-    .max(30),
-  email: z
-    .string()
-    .trim()
-    .email({ message: "Invalid email address" })
-    .optional()
-    .or(z.literal("")),
-  companyName: z.string().trim().max(120).optional().or(z.literal("")),
-  projectType: z.enum(PROJECT_TYPE_VALUES),
-  budgetRange: z.string().trim().max(60).optional().or(z.literal("")),
-  message: z
-    .string()
-    .trim()
-    .min(10, { message: "Please share at least 10 characters about your project" })
-    .max(2500),
-  relatedProjectSlug: z.string().trim().max(120).optional().or(z.literal("")),
-  locale: z.enum(["ar", "en"]).optional().default("ar"),
-  /** Honeypot trap — legitimate users never fill this field */
-  website: z.string().max(200).optional().or(z.literal("")),
-});
+export function createInquirySchema(locale: Locale) {
+  const isAr = locale === "ar";
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(2, {
+        message: isAr
+          ? "يرجى كتابة الاسم (حرفان على الأقل)"
+          : "Name must be at least 2 characters",
+      })
+      .max(100, {
+        message: isAr ? "الاسم طويل جداً" : "Name is too long",
+      }),
+    phone: z
+      .string()
+      .trim()
+      .min(7, {
+        message: isAr
+          ? "يرجى إدخال رقم هاتف أو واتساب صحيح"
+          : "Please provide a valid phone or WhatsApp number",
+      })
+      .max(30, {
+        message: isAr ? "رقم الهاتف غير صحيح" : "Phone number is too long",
+      }),
+    email: z
+      .string()
+      .trim()
+      .email({
+        message: isAr
+          ? "صيغة البريد الإلكتروني غير صحيحة"
+          : "Please enter a valid email address",
+      })
+      .optional()
+      .or(z.literal("")),
+    companyName: z.string().trim().max(120).optional().or(z.literal("")),
+    projectType: z.enum(PROJECT_TYPE_VALUES),
+    budgetRange: z.string().trim().max(60).optional().or(z.literal("")),
+    message: z
+      .string()
+      .trim()
+      .min(10, {
+        message: isAr
+          ? "يرجى كتابة نبذة لا تقل عن 10 أحرف عن مشروعك"
+          : "Please share at least 10 characters about your project",
+      })
+      .max(2500, {
+        message: isAr
+          ? "الرسالة تجاوزت الحد المسموح"
+          : "Message exceeds maximum length",
+      }),
+    relatedProjectSlug: z.string().trim().max(120).optional().or(z.literal("")),
+    locale: z.enum(["ar", "en"]).optional().default(locale),
+    /** Honeypot trap — legitimate users never fill this field */
+    website: z.string().max(200).optional().or(z.literal("")),
+  });
+}
+
+export const inquirySchema = createInquirySchema("en");
 
 export type InquiryFormValues = z.input<typeof inquirySchema>;

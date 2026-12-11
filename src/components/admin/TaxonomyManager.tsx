@@ -14,14 +14,17 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
 import type { CategoryDTO, TechCategoryDTO } from "@/types/portfolio";
 
 export function TaxonomyManager({
   categories,
   techCategories,
+  locale,
 }: {
   categories: CategoryDTO[];
   techCategories: TechCategoryDTO[];
+  locale: AdminLocale;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -36,6 +39,8 @@ export function TaxonomyManager({
   const [techName, setTechName] = useState("");
   const [techLayerId, setTechLayerId] = useState(techCategories[0]?.id ?? "");
 
+  const t = ADMIN_DICT[locale].taxonomy;
+
   const handleAddCategory = (e: React.FormEvent) => {
     e.preventDefault();
     startTransition(async () => {
@@ -47,7 +52,7 @@ export function TaxonomyManager({
       });
       if (!res.ok) toast.error(res.error);
       else {
-        toast.success("Category created");
+        toast.success(locale === "ar" ? "تمت إضافة التصنيف" : "Category created");
         setCatSlug("");
         setCatNameEn("");
         setCatNameAr("");
@@ -66,7 +71,7 @@ export function TaxonomyManager({
       });
       if (!res.ok) toast.error(res.error);
       else {
-        toast.success("Tech layer created");
+        toast.success(locale === "ar" ? "تمت إضافة الطبقة" : "Tech layer created");
         setLayerNameEn("");
         setLayerNameAr("");
         router.refresh();
@@ -84,7 +89,7 @@ export function TaxonomyManager({
       });
       if (!res.ok) toast.error(res.error);
       else {
-        toast.success("Technology added");
+        toast.success(locale === "ar" ? "تمت إضافة التقنية" : "Technology added");
         setTechName("");
         router.refresh();
       }
@@ -96,12 +101,13 @@ export function TaxonomyManager({
       {/* Project Categories */}
       <div className="space-y-5 rounded-2xl border border-nc-border bg-nc-surface p-6 lg:col-span-5">
         <h2 className="font-display text-lg font-bold text-white">
-          Project Categories
+          {t.categoriesTitle}
         </h2>
 
         <form onSubmit={handleAddCategory} className="space-y-3">
           <Input
             required
+            dir="ltr"
             placeholder="Slug (e.g. fintech)"
             value={catSlug}
             onChange={(e) => setCatSlug(e.target.value)}
@@ -121,7 +127,7 @@ export function TaxonomyManager({
           />
           <Button type="submit" disabled={isPending} className="w-full gap-2">
             <Plus className="h-4 w-4" />
-            <span>Add Category</span>
+            <span>{t.addCategory}</span>
           </Button>
         </form>
 
@@ -135,7 +141,7 @@ export function TaxonomyManager({
                 <p className="text-sm font-semibold text-white">
                   {cat.nameEn} • {cat.nameAr}
                 </p>
-                <p className="font-mono text-[11px] text-nc-muted">
+                <p dir="ltr" className="font-mono text-[11px] text-nc-muted">
                   /{cat.slug}
                 </p>
               </div>
@@ -149,7 +155,7 @@ export function TaxonomyManager({
                     const res = await deleteCategoryAction(cat.id);
                     if (!res.ok) toast.error(res.error);
                     else {
-                      toast.success("Deleted");
+                      toast.success(locale === "ar" ? "تم الحذف" : "Deleted");
                       router.refresh();
                     }
                   })
@@ -165,13 +171,13 @@ export function TaxonomyManager({
       {/* Tech Stack Layers & Badges */}
       <div className="space-y-6 rounded-2xl border border-nc-border bg-nc-surface p-6 lg:col-span-7">
         <h2 className="font-display text-lg font-bold text-white">
-          Engineering Tech Stack
+          {t.stackTitle}
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <form onSubmit={handleAddLayer} className="space-y-2.5 rounded-xl border border-nc-border bg-nc-midnight p-4">
             <p className="text-xs font-semibold text-nc-lavender uppercase">
-              New Stack Layer
+              {t.newLayerTitle}
             </p>
             <Input
               required
@@ -187,13 +193,13 @@ export function TaxonomyManager({
               onChange={(e) => setLayerNameAr(e.target.value)}
             />
             <Button type="submit" size="sm" disabled={isPending} className="w-full">
-              Add Layer
+              {t.addLayer}
             </Button>
           </form>
 
           <form onSubmit={handleAddTech} className="space-y-2.5 rounded-xl border border-nc-border bg-nc-midnight p-4">
             <p className="text-xs font-semibold text-nc-lavender uppercase">
-              New Technology Skill
+              {t.newTechTitle}
             </p>
             <Input
               required
@@ -208,12 +214,12 @@ export function TaxonomyManager({
             >
               {techCategories.map((layer) => (
                 <option key={layer.id} value={layer.id}>
-                  {layer.nameEn}
+                  {locale === "ar" ? layer.nameAr : layer.nameEn}
                 </option>
               ))}
             </select>
             <Button type="submit" size="sm" disabled={isPending} className="w-full">
-              Add Technology
+              {t.addTech}
             </Button>
           </form>
         </div>
@@ -230,7 +236,7 @@ export function TaxonomyManager({
               </p>
               <div className="flex flex-wrap gap-2">
                 {layer.technologies.map((tech) => (
-                  <Badge key={tech.id} variant="outline" className="gap-2 pr-1.5">
+                  <Badge key={tech.id} variant="outline" className="gap-2 pe-1.5">
                     <span>{tech.name}</span>
                     <button
                       type="button"

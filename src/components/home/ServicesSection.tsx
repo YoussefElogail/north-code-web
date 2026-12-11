@@ -32,7 +32,7 @@ export async function ServicesSection({ locale }: { locale: Locale }) {
   const ArrowIcon = locale === "ar" ? ArrowLeft : ArrowRight;
 
   return (
-    <section id="services" className="py-20 sm:py-24">
+    <section id="services" className="scroll-mt-20 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="mb-12 max-w-2xl">
           <span className="text-xs font-semibold tracking-[0.14em] text-nc-lavender uppercase">

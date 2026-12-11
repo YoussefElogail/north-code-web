@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ADMIN_DICT, type AdminLocale } from "@/lib/admin-i18n";
 import { cn } from "@/lib/utils";
 import type {
   CategoryDTO,
@@ -38,6 +39,7 @@ interface ProjectsManagerProps {
   categories: CategoryDTO[];
   technologies: TechnologyDTO[];
   userRole: UserRole;
+  locale: AdminLocale;
 }
 
 interface FormState {
@@ -144,6 +146,7 @@ export function ProjectsManager({
   categories,
   technologies,
   userRole,
+  locale,
 }: ProjectsManagerProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -155,6 +158,8 @@ export function ProjectsManager({
   );
 
   const isAdmin = userRole === "ADMIN";
+  const isRtl = locale === "ar";
+  const t = ADMIN_DICT[locale].projects;
 
   const openCreate = () => {
     setFormState(createEmptyForm(categories[0]?.id ?? ""));
@@ -275,12 +280,8 @@ export function ProjectsManager({
       <div className="flex flex-wrap items-center justify-between gap-4">
         {!isAdmin ? (
           <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
-            <ShieldAlert className="h-4 w-4 text-amber-400" />
-            <span>
-              Assistant Mode: Projects you create or edit are saved as{" "}
-              <strong>DRAFT</strong> for Admin review. Publishing &amp; deletion
-              require Admin role.
-            </span>
+            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>{t.assistantNotice}</span>
           </div>
         ) : (
           <div />
@@ -288,22 +289,22 @@ export function ProjectsManager({
 
         <Button type="button" onClick={openCreate} className="gap-2">
           <Plus className="h-4 w-4" />
-          <span>New Project</span>
+          <span>{t.newProject}</span>
         </Button>
       </div>
 
       {/* Projects Table */}
       <div className="overflow-hidden rounded-2xl border border-nc-border bg-nc-surface">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="border-b border-nc-border bg-nc-midnight/70 text-[11px] font-semibold tracking-wider text-nc-muted uppercase">
               <tr>
-                <th className="px-4 py-3.5">Project</th>
-                <th className="px-4 py-3.5">Scope</th>
-                <th className="px-4 py-3.5">Category</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-4 py-3.5 text-center">Featured</th>
-                <th className="px-4 py-3.5 text-right">Actions</th>
+                <th className="px-4 py-3.5">{t.projectCol}</th>
+                <th className="px-4 py-3.5">{t.scopeCol}</th>
+                <th className="px-4 py-3.5">{t.categoryCol}</th>
+                <th className="px-4 py-3.5">{t.statusCol}</th>
+                <th className="px-4 py-3.5 text-center">{t.featuredCol}</th>
+                <th className="px-4 py-3.5 text-end">{t.actionsCol}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-nc-border/70">
@@ -344,7 +345,7 @@ export function ProjectsManager({
                     </td>
 
                     <td className="px-4 py-3.5 text-xs text-nc-muted">
-                      {proj.category.nameEn}
+                      {isRtl ? proj.category.nameAr : proj.category.nameEn}
                     </td>
 
                     <td className="px-4 py-3.5">
@@ -389,7 +390,7 @@ export function ProjectsManager({
                       </button>
                     </td>
 
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3.5 text-end">
                       <div className="inline-flex items-center gap-2">
                         <Button
                           type="button"
@@ -400,7 +401,7 @@ export function ProjectsManager({
                           className="gap-1.5"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
-                          <span>Edit</span>
+                          <span>{t.edit}</span>
                         </Button>
 
                         {isAdmin ? (
@@ -429,8 +430,8 @@ export function ProjectsManager({
                               }
                             >
                               {proj.status === "PUBLISHED"
-                                ? "Unpublish"
-                                : "Publish"}
+                                ? t.unpublish
+                                : t.publish}
                             </Button>
 
                             <Button
@@ -476,15 +477,15 @@ export function ProjectsManager({
               className="fixed inset-0 bg-black/65 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ x: "100%" }}
+              initial={{ x: isRtl ? "-100%" : "100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "100%" }}
+              exit={{ x: isRtl ? "-100%" : "100%" }}
               transition={{ type: "spring", damping: 32, stiffness: 320 }}
-              className="relative z-10 h-full w-full max-w-2xl overflow-y-auto border-l border-nc-border bg-nc-surface p-6 shadow-2xl"
+              className="relative z-10 h-full w-full max-w-2xl overflow-y-auto border-s border-nc-border bg-nc-surface p-6 shadow-2xl"
             >
               <div className="mb-6 flex items-center justify-between border-b border-nc-border pb-4">
                 <h2 className="font-display text-xl font-bold text-white">
-                  {formState.id ? "Edit Project" : "New Project"}
+                  {formState.id ? t.editProject : t.newProject}
                 </h2>
                 <button
                   type="button"
@@ -872,14 +873,14 @@ export function ProjectsManager({
                     variant="ghost"
                     onClick={() => setModalOpen(false)}
                   >
-                    Cancel
+                    {t.cancel}
                   </Button>
                   <Button type="submit" disabled={isPending}>
                     {isPending
-                      ? "Saving..."
+                      ? t.saving
                       : isAdmin
-                        ? "Save Project"
-                        : "Save as Draft"}
+                        ? t.saveProject
+                        : t.saveDraft}
                   </Button>
                 </div>
               </form>
