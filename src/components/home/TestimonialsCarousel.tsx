@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Star } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getLocalizedField, type Locale, type TestimonialDTO } from "@/types/portfolio";
 
 interface TestimonialsCarouselProps {
@@ -16,6 +17,13 @@ function getInitials(name: string): string {
   if (!first) return "NC";
   if (!second) return first.slice(0, 2).toUpperCase();
   return `${first[0] ?? ""}${second[0] ?? ""}`.toUpperCase();
+}
+
+function wrapOffset(value: number, halfWidth: number): number {
+  if (halfWidth <= 0) return 0;
+  let wrapped = value % halfWidth;
+  if (wrapped > 0) wrapped -= halfWidth;
+  return wrapped;
 }
 
 function ClientAvatar({
@@ -33,8 +41,9 @@ function ClientAvatar({
         src={avatar}
         alt={name}
         loading="lazy"
+        draggable={false}
         onError={() => setImgError(true)}
-        className="h-11 w-11 shrink-0 rounded-full border border-nc-violet/40 object-cover"
+        className="h-11 w-11 shrink-0 rounded-full border border-nc-violet/40 object-cover select-none"
       />
     );
   }
@@ -50,21 +59,176 @@ function ClientAvatar({
 }
 
 /**
- * Horizontal moving marquee carousel for verified client testimonials.
- * Uses dir="ltr" on the moving track so CSS translate3d(-50%) loops smoothly
- * in both Arabic RTL and English LTR layouts, while each card keeps the active locale direction.
+ * 60fps auto-scrolling & draggable (mouse + touch) infinite testimonials slider
+ * with momentum inertia, hover pause, and accessible Prev/Next nudge controls.
  */
 export function TestimonialsCarousel({
   locale,
   testimonials,
 }: TestimonialsCarouselProps) {
-  // Repeat items if fewer than 3 so the horizontal track fills wide screens smoothly
-  const baseItems =
-    testimonials.length >= 3
-      ? testimonials
-      : testimonials.length === 2
-        ? [...testimonials, ...testimonials]
-        : [...testimonials, ...testimonials, ...testimonials];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
+  const velocityRef = useRef(0);
+  const isDraggingRef = useRef(false);
+  const isHoveredRef = useRef(false);
+  const pointerDownRef = useRef(false);
+  const capturedRef = useRef(false);
+  const pointerIdRef = useRef<number | null>(null);
+  const startXRef = useRef(0);
+  const startYRef = useRef(0);
+  const startOffsetRef = useRef(0);
+  const lastXRef = useRef(0);
+  const lastTimeRef = useRef(0);
+
+  const [isDragging, setIsDragging] = useState(false);
+
+  // Repeat items until each half-track is at least 4 cards wide for seamless looping
+  const baseItems: TestimonialDTO[] = [];
+  if (testimonials.length > 0) {
+    while (baseItems.length < 4) {
+      baseItems.push(...testimonials);
+    }
+  }
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const autoSpeed = prefersReducedMotion ? 0 : 38;
+
+    let rafId = 0;
+    let prevTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min((now - prevTime) / 1000, 0.05);
+      prevTime = now;
+
+      const halfWidth = track.scrollWidth / 2;
+
+      if (!isDraggingRef.current && halfWidth > 0) {
+        if (Math.abs(velocityRef.current) > 8) {
+          offsetRef.current = wrapOffset(
+            offsetRef.current + velocityRef.current * dt,
+            halfWidth
+          );
+          velocityRef.current *= Math.pow(0.06, dt);
+        } else {
+          velocityRef.current = 0;
+          if (!isHoveredRef.current && autoSpeed > 0) {
+            offsetRef.current = wrapOffset(
+              offsetRef.current - autoSpeed * dt,
+              halfWidth
+            );
+          }
+        }
+        track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [testimonials.length]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    pointerDownRef.current = true;
+    capturedRef.current = false;
+    pointerIdRef.current = e.pointerId;
+    startXRef.current = e.clientX;
+    startYRef.current = e.clientY;
+    startOffsetRef.current = offsetRef.current;
+    lastXRef.current = e.clientX;
+    lastTimeRef.current = performance.now();
+    velocityRef.current = 0;
+
+    // Mouse captures immediately; touch waits to confirm horizontal intent vs vertical scroll
+    if (e.pointerType === "mouse") {
+      isDraggingRef.current = true;
+      setIsDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        capturedRef.current = true;
+      } catch {
+        // Safe fallback if element detaches
+      }
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerDownRef.current) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    const dxFromStart = e.clientX - startXRef.current;
+    const dyFromStart = e.clientY - startYRef.current;
+
+    if (!isDraggingRef.current) {
+      // If user moves vertically first on touch, abort drag to preserve native page scrolling
+      if (Math.abs(dyFromStart) > 8 && Math.abs(dyFromStart) >= Math.abs(dxFromStart)) {
+        pointerDownRef.current = false;
+        return;
+      }
+      if (Math.abs(dxFromStart) > 6 && Math.abs(dxFromStart) > Math.abs(dyFromStart)) {
+        isDraggingRef.current = true;
+        setIsDragging(true);
+        startXRef.current = e.clientX;
+        startOffsetRef.current = offsetRef.current;
+        lastXRef.current = e.clientX;
+        lastTimeRef.current = performance.now();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          capturedRef.current = true;
+        } catch {
+          // Safe fallback
+        }
+      } else {
+        return;
+      }
+    }
+
+    const halfWidth = track.scrollWidth / 2;
+    const now = performance.now();
+    const dt = Math.max((now - lastTimeRef.current) / 1000, 0.004);
+    const instantVelocity = (e.clientX - lastXRef.current) / dt;
+    velocityRef.current = Math.max(-1800, Math.min(1800, instantVelocity));
+
+    lastXRef.current = e.clientX;
+    lastTimeRef.current = now;
+
+    const dx = e.clientX - startXRef.current;
+    offsetRef.current = wrapOffset(startOffsetRef.current + dx, halfWidth);
+    track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+  };
+
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (capturedRef.current && pointerIdRef.current !== null) {
+      try {
+        if (e.currentTarget.hasPointerCapture(pointerIdRef.current)) {
+          e.currentTarget.releasePointerCapture(pointerIdRef.current);
+        }
+      } catch {
+        // Ignore if pointer already released
+      }
+    }
+    pointerDownRef.current = false;
+    capturedRef.current = false;
+    pointerIdRef.current = null;
+    isDraggingRef.current = false;
+    setIsDragging(false);
+  };
+
+  const nudgeTrack = (deltaVelocity: number) => {
+    velocityRef.current = Math.max(
+      -1800,
+      Math.min(1800, velocityRef.current + deltaVelocity)
+    );
+  };
 
   const renderCard = (item: TestimonialDTO, key: string) => {
     const quote = getLocalizedField(locale, item.contentAr, item.contentEn);
@@ -114,26 +278,79 @@ export function TestimonialsCarousel({
   };
 
   return (
-    <div className="nc-marquee-container relative overflow-hidden py-2">
-      {/* Subtle side fade masks */}
+    <div className="space-y-4">
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-nc-midnight to-transparent sm:w-20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-nc-midnight to-transparent sm:w-20"
-      />
-
-      <div dir="ltr" className="nc-marquee-track">
-        <div className="flex shrink-0 items-stretch gap-6 pr-6">
-          {baseItems.map((item, idx) => renderCard(item, `a-${item.id}-${idx}`))}
-        </div>
+        onMouseEnter={() => {
+          isHoveredRef.current = true;
+        }}
+        onMouseLeave={() => {
+          isHoveredRef.current = false;
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onDragStart={(e) => e.preventDefault()}
+        className={cn(
+          "relative overflow-hidden py-2 touch-pan-y select-none",
+          isDragging ? "cursor-grabbing" : "cursor-grab"
+        )}
+      >
+        {/* Subtle side fade masks */}
         <div
           aria-hidden="true"
-          className="flex shrink-0 items-stretch gap-6 pr-6"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-nc-midnight to-transparent sm:w-20"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-nc-midnight to-transparent sm:w-20"
+        />
+
+        <div
+          ref={trackRef}
+          dir="ltr"
+          className="flex w-max will-change-transform"
         >
-          {baseItems.map((item, idx) => renderCard(item, `b-${item.id}-${idx}`))}
+          <div className="flex shrink-0 items-stretch gap-6 pr-6">
+            {baseItems.map((item, idx) =>
+              renderCard(item, `a-${item.id}-${idx}`)
+            )}
+          </div>
+          <div
+            aria-hidden="true"
+            className="flex shrink-0 items-stretch gap-6 pr-6"
+          >
+            {baseItems.map((item, idx) =>
+              renderCard(item, `b-${item.id}-${idx}`)
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Subtle drag hint & accessible Prev/Next nudge buttons */}
+      <div className="flex items-center justify-between gap-4 px-1">
+        <span className="text-xs text-nc-muted">
+          {locale === "ar"
+            ? "✦ اسحب للتنقل أو مرر الماوس لإيقاف الحركة"
+            : "✦ Drag to explore or hover to pause"}
+        </span>
+        <div dir="ltr" className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => nudgeTrack(950)}
+            aria-label={locale === "ar" ? "السابق" : "Previous testimonial"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-nc-border bg-nc-surface text-nc-muted transition-colors hover:border-nc-violet hover:text-white cursor-pointer"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => nudgeTrack(-950)}
+            aria-label={locale === "ar" ? "التالي" : "Next testimonial"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-nc-border bg-nc-surface text-nc-muted transition-colors hover:border-nc-violet hover:text-white cursor-pointer"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </div>
