@@ -84,7 +84,6 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
       message: "",
       relatedProjectSlug: relatedProject,
       locale,
-      website: "",
     },
   });
 
@@ -193,7 +192,6 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
                   email: "",
                   companyName: "",
                   message: "",
-                  website: "",
                 });
               }}
             >
@@ -208,18 +206,6 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
   return (
     <SpotlightCard highlighted>
       <form onSubmit={onSubmit} className="space-y-7 p-6 sm:p-8" noValidate>
-        {/* Honeypot anti-spam trap (hidden from real users) */}
-        <div className="sr-only" aria-hidden="true">
-          <label htmlFor="website-field">Website</label>
-          <input
-            id="website-field"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            {...form.register("website")}
-          />
-        </div>
-
         {/* Step 01: Interactive Project Type Selector */}
         <div>
           <div className="mb-3 flex items-center justify-between">

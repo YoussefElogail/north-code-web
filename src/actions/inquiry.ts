@@ -34,10 +34,10 @@ export type SubmitInquiryResult =
 
 /**
  * Handles public lead & recruiter submissions:
- * 1. Rejects bots silently via hidden honeypot field.
- * 2. Applies per-IP rate limiting + verifies Google reCAPTCHA v2 token.
- * 3. Persists to PostgreSQL and revalidates /admin & /admin/inquiries immediately.
- * 4. Sends branded notification email to Founder (CLIENT->Business, RECRUITER->Personal)
+ * 1. Applies per-IP rate limiting + verifies Google reCAPTCHA v2 token.
+ * 2. Persists to PostgreSQL (with 1 automatic retry for pooled connection resets)
+ *    and revalidates /admin & /admin/inquiries immediately.
+ * 3. Sends branded notification email to Founder (CLIENT->Business, RECRUITER->Personal)
  *    and confirmation email to Client (with Reference ID & WhatsApp continuation link).
  */
 export async function submitInquiryAction(
@@ -60,21 +60,6 @@ export async function submitInquiryAction(
   const data = parsed.data;
   const source: InquirySourceDTO =
     data.projectType === "hiring" ? "RECRUITER" : "CLIENT";
-
-  // Silent honeypot success to deter spam bots without triggering retries
-  if (data.website && data.website.trim().length > 0) {
-    const fallbackCode = generateReferenceCode();
-    return {
-      ok: true,
-      referenceCode: fallbackCode,
-      source,
-      whatsappUrl: buildWhatsAppUrl(
-        siteConfig.agency.whatsappDigits,
-        `Ref: ${fallbackCode}`
-      ),
-      clientEmailSent: false,
-    };
-  }
 
   const headerList = await headers();
   const clientIp =
@@ -110,37 +95,54 @@ export async function submitInquiryAction(
   let referenceCode = generateReferenceCode();
 
   if (prisma) {
-    try {
-      // Ensure unique referenceCode collision safety
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const existing = await prisma.inquiry.findUnique({
-          where: { referenceCode },
-          select: { id: true },
+    let saved = false;
+    let lastError: unknown = null;
+
+    for (let dbAttempt = 0; dbAttempt < 2 && !saved; dbAttempt++) {
+      try {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const existing = await prisma.inquiry.findUnique({
+            where: { referenceCode },
+            select: { id: true },
+          });
+          if (!existing) break;
+          referenceCode = generateReferenceCode();
+        }
+
+        await prisma.inquiry.create({
+          data: {
+            referenceCode,
+            source: source as InquirySource,
+            name: data.name,
+            phone: data.phone,
+            email: data.email || null,
+            companyName: data.companyName || null,
+            projectType: data.projectType,
+            budgetRange: data.budgetRange || null,
+            message: data.message,
+            relatedProjectSlug: data.relatedProjectSlug || null,
+          },
         });
-        if (!existing) break;
-        referenceCode = generateReferenceCode();
+        saved = true;
+      } catch (error) {
+        lastError = error;
+        console.warn(`Inquiry DB insert attempt ${dbAttempt + 1} failed:`, error);
       }
-
-      await prisma.inquiry.create({
-        data: {
-          referenceCode,
-          source: source as InquirySource,
-          name: data.name,
-          phone: data.phone,
-          email: data.email || null,
-          companyName: data.companyName || null,
-          projectType: data.projectType,
-          budgetRange: data.budgetRange || null,
-          message: data.message,
-          relatedProjectSlug: data.relatedProjectSlug || null,
-        },
-      });
-
-      revalidatePath("/admin");
-      revalidatePath("/admin/inquiries");
-    } catch (error) {
-      console.error("Database inquiry insert failed:", error);
     }
+
+    if (!saved) {
+      console.error("Database inquiry insert failed after retry:", lastError);
+      return {
+        ok: false,
+        error:
+          activeLocale === "ar"
+            ? "تعذر حفظ الطلب مؤقتاً، يرجى المحاولة مرة أخرى."
+            : "Could not save your request right now. Please try again.",
+      };
+    }
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/inquiries");
   }
 
   const typeOption = PROJECT_TYPE_OPTIONS.find(
@@ -196,21 +198,21 @@ export async function submitInquiryAction(
     whatsappUrl,
   } as const;
 
-  const [, clientResult] = await Promise.allSettled([
-    sendInquiryNotificationEmail(emailPayload),
-    data.email
-      ? sendClientConfirmationEmail(emailPayload)
-      : Promise.resolve({ sent: false, skipped: true }),
-  ]);
+  const adminEmailResult = await sendInquiryNotificationEmail(emailPayload);
+  const clientEmailResult = data.email
+    ? await sendClientConfirmationEmail(emailPayload)
+    : { sent: false, skipped: true };
 
-  const clientEmailSent =
-    clientResult.status === "fulfilled" && Boolean(clientResult.value.sent);
+  console.info("[inquiry]", referenceCode, {
+    adminEmailSent: adminEmailResult.sent,
+    clientEmailSent: clientEmailResult.sent,
+  });
 
   return {
     ok: true,
     referenceCode,
     source,
     whatsappUrl,
-    clientEmailSent,
+    clientEmailSent: Boolean(clientEmailResult.sent),
   };
 }

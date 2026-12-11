@@ -148,7 +148,7 @@ async function sendHtmlEmail(params: {
       return { sent: true };
     } catch (error) {
       const msg = error instanceof Error ? error.message : "SMTP send failed";
-      console.warn("SMTP email delivery failed:", msg);
+      console.error("[email] SMTP send failed:", msg);
       return { sent: false, error: msg };
     }
   }
@@ -174,7 +174,7 @@ async function sendHtmlEmail(params: {
       return { sent: true };
     } catch (error) {
       const msg = error instanceof Error ? error.message : "Resend send failed";
-      console.warn("Resend email delivery failed:", msg);
+      console.error("[email] Resend send failed:", msg);
       return { sent: false, error: msg };
     }
   }
