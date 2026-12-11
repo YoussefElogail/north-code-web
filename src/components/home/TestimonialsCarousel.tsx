@@ -60,15 +60,16 @@ function ClientAvatar({
 
 /**
  * 60fps auto-scrolling & draggable (mouse + touch) infinite testimonials slider
- * with momentum inertia, hover pause, and accessible Prev/Next nudge controls.
+ * with smooth exponential velocity easing, hover slowdown/pause, and Prev/Next nudge buttons.
  */
 export function TestimonialsCarousel({
   locale,
   testimonials,
 }: TestimonialsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const firstGroupRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef(0);
-  const velocityRef = useRef(0);
+  const currentSpeedRef = useRef(-44);
   const isDraggingRef = useRef(false);
   const isHoveredRef = useRef(false);
   const pointerDownRef = useRef(false);
@@ -82,13 +83,18 @@ export function TestimonialsCarousel({
 
   const [isDragging, setIsDragging] = useState(false);
 
-  // Repeat items until each half-track is at least 4 cards wide for seamless looping
+  // Repeat items until each half-track is at least 6 cards wide (>= 2,000px)
+  // so the viewport stays 100% filled at every wrapped offset.
   const baseItems: TestimonialDTO[] = [];
   if (testimonials.length > 0) {
-    while (baseItems.length < 4) {
+    while (baseItems.length < 6) {
       baseItems.push(...testimonials);
     }
   }
+
+  const getHalfWidth = () =>
+    firstGroupRef.current?.getBoundingClientRect().width ??
+    (trackRef.current ? trackRef.current.scrollWidth / 2 : 0);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -97,7 +103,8 @@ export function TestimonialsCarousel({
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    const autoSpeed = prefersReducedMotion ? 0 : 38;
+    const baseAutoSpeed = prefersReducedMotion ? -20 : -44;
+    currentSpeedRef.current = baseAutoSpeed;
 
     let rafId = 0;
     let prevTime = performance.now();
@@ -106,25 +113,18 @@ export function TestimonialsCarousel({
       const dt = Math.min((now - prevTime) / 1000, 0.05);
       prevTime = now;
 
-      const halfWidth = track.scrollWidth / 2;
+      const halfWidth = getHalfWidth();
 
       if (!isDraggingRef.current && halfWidth > 0) {
-        if (Math.abs(velocityRef.current) > 8) {
-          offsetRef.current = wrapOffset(
-            offsetRef.current + velocityRef.current * dt,
-            halfWidth
-          );
-          velocityRef.current *= Math.pow(0.06, dt);
-        } else {
-          velocityRef.current = 0;
-          if (!isHoveredRef.current && autoSpeed > 0) {
-            offsetRef.current = wrapOffset(
-              offsetRef.current - autoSpeed * dt,
-              halfWidth
-            );
-          }
-        }
-        track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+        const targetSpeed = isHoveredRef.current ? 0 : baseAutoSpeed;
+        const ease = 1 - Math.exp(-4.5 * dt);
+        currentSpeedRef.current += (targetSpeed - currentSpeedRef.current) * ease;
+
+        offsetRef.current = wrapOffset(
+          offsetRef.current + currentSpeedRef.current * dt,
+          halfWidth
+        );
+        track.style.transform = `translate3d(${offsetRef.current.toFixed(3)}px, 0, 0)`;
       }
 
       rafId = window.requestAnimationFrame(step);
@@ -145,7 +145,7 @@ export function TestimonialsCarousel({
     startOffsetRef.current = offsetRef.current;
     lastXRef.current = e.clientX;
     lastTimeRef.current = performance.now();
-    velocityRef.current = 0;
+    currentSpeedRef.current = 0;
 
     // Mouse captures immediately; touch waits to confirm horizontal intent vs vertical scroll
     if (e.pointerType === "mouse") {
@@ -192,18 +192,20 @@ export function TestimonialsCarousel({
       }
     }
 
-    const halfWidth = track.scrollWidth / 2;
+    const halfWidth = getHalfWidth();
     const now = performance.now();
     const dt = Math.max((now - lastTimeRef.current) / 1000, 0.004);
     const instantVelocity = (e.clientX - lastXRef.current) / dt;
-    velocityRef.current = Math.max(-1800, Math.min(1800, instantVelocity));
+    const clampedInstant = Math.max(-1800, Math.min(1800, instantVelocity));
+    currentSpeedRef.current =
+      currentSpeedRef.current * 0.5 + clampedInstant * 0.5;
 
     lastXRef.current = e.clientX;
     lastTimeRef.current = now;
 
     const dx = e.clientX - startXRef.current;
     offsetRef.current = wrapOffset(startOffsetRef.current + dx, halfWidth);
-    track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+    track.style.transform = `translate3d(${offsetRef.current.toFixed(3)}px, 0, 0)`;
   };
 
   const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -224,9 +226,9 @@ export function TestimonialsCarousel({
   };
 
   const nudgeTrack = (deltaVelocity: number) => {
-    velocityRef.current = Math.max(
+    currentSpeedRef.current = Math.max(
       -1800,
-      Math.min(1800, velocityRef.current + deltaVelocity)
+      Math.min(1800, currentSpeedRef.current + deltaVelocity)
     );
   };
 
@@ -279,7 +281,9 @@ export function TestimonialsCarousel({
 
   return (
     <div className="space-y-4">
+      {/* Keep dir="ltr" directly on the overflow-hidden viewport so the wide track always anchors at left: 0 in both AR & EN */}
       <div
+        dir="ltr"
         onMouseEnter={() => {
           isHoveredRef.current = true;
         }}
@@ -308,10 +312,12 @@ export function TestimonialsCarousel({
 
         <div
           ref={trackRef}
-          dir="ltr"
           className="flex w-max will-change-transform"
         >
-          <div className="flex shrink-0 items-stretch gap-6 pr-6">
+          <div
+            ref={firstGroupRef}
+            className="flex shrink-0 items-stretch gap-6 pr-6"
+          >
             {baseItems.map((item, idx) =>
               renderCard(item, `a-${item.id}-${idx}`)
             )}
@@ -327,17 +333,12 @@ export function TestimonialsCarousel({
         </div>
       </div>
 
-      {/* Subtle drag hint & accessible Prev/Next nudge buttons */}
-      <div className="flex items-center justify-between gap-4 px-1">
-        <span className="text-xs text-nc-muted">
-          {locale === "ar"
-            ? "✦ اسحب للتنقل أو مرر الماوس لإيقاف الحركة"
-            : "✦ Drag to explore or hover to pause"}
-        </span>
+      {/* Accessible Prev/Next nudge buttons */}
+      <div className="flex items-center justify-end px-1">
         <div dir="ltr" className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => nudgeTrack(950)}
+            onClick={() => nudgeTrack(1050)}
             aria-label={locale === "ar" ? "السابق" : "Previous testimonial"}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-nc-border bg-nc-surface text-nc-muted transition-colors hover:border-nc-violet hover:text-white cursor-pointer"
           >
@@ -345,7 +346,7 @@ export function TestimonialsCarousel({
           </button>
           <button
             type="button"
-            onClick={() => nudgeTrack(-950)}
+            onClick={() => nudgeTrack(-1050)}
             aria-label={locale === "ar" ? "التالي" : "Next testimonial"}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-nc-border bg-nc-surface text-nc-muted transition-colors hover:border-nc-violet hover:text-white cursor-pointer"
           >
