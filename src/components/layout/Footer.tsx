@@ -1,5 +1,11 @@
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  MessengerIcon,
+  WhatsAppIcon,
+} from "@/components/icons/BrandIcons";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Badge } from "@/components/ui/badge";
 import { siteConfig } from "@/config/site";
@@ -43,15 +49,42 @@ export async function Footer({ locale }: { locale: string }) {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="WhatsApp Business"
+            aria-label="WhatsApp"
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-nc-border bg-nc-surface text-emerald-400 transition-colors hover:border-emerald-400/50"
           >
-            <MessageCircle className="h-4 w-4" />
+            <WhatsAppIcon className="h-4 w-4" />
+          </a>
+          <a
+            href={siteConfig.agency.socials.messenger}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Messenger"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-nc-border bg-nc-surface text-sky-400 transition-colors hover:border-sky-400/50"
+          >
+            <MessengerIcon className="h-4 w-4" />
+          </a>
+          <a
+            href={siteConfig.agency.socials.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-nc-border bg-nc-surface text-pink-400 transition-colors hover:border-pink-400/50"
+          >
+            <InstagramIcon className="h-4 w-4" />
+          </a>
+          <a
+            href={siteConfig.agency.socials.facebook}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-nc-border bg-nc-surface text-blue-400 transition-colors hover:border-blue-400/50"
+          >
+            <FacebookIcon className="h-4 w-4" />
           </a>
           <a
             href={`mailto:${siteConfig.agency.email}`}
@@ -60,7 +93,7 @@ export async function Footer({ locale }: { locale: string }) {
           >
             <Mail className="h-4 w-4" />
           </a>
-          <p className="text-xs text-nc-muted">{tFooter("rights")}</p>
+          <p className="ms-2 text-xs text-nc-muted">{tFooter("rights")}</p>
         </div>
       </div>
     </footer>

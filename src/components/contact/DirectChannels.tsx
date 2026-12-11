@@ -1,5 +1,11 @@
-import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  MessengerIcon,
+  WhatsAppIcon,
+} from "@/components/icons/BrandIcons";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,10 +25,30 @@ export async function DirectChannels({ locale }: { locale: Locale }) {
   );
 
   const socials = [
-    { label: "FB", name: "Facebook", href: siteConfig.agency.socials.facebook },
-    { label: "IG", name: "Instagram", href: siteConfig.agency.socials.instagram },
-    { label: "IN", name: "LinkedIn", href: siteConfig.agency.socials.linkedin },
-    { label: "GH", name: "GitHub", href: siteConfig.agency.socials.github },
+    {
+      name: "WhatsApp",
+      href: waHref,
+      icon: WhatsAppIcon,
+      colorClass: "text-emerald-400 hover:border-emerald-400/60",
+    },
+    {
+      name: "Messenger",
+      href: siteConfig.agency.socials.messenger,
+      icon: MessengerIcon,
+      colorClass: "text-sky-400 hover:border-sky-400/60",
+    },
+    {
+      name: "Instagram",
+      href: siteConfig.agency.socials.instagram,
+      icon: InstagramIcon,
+      colorClass: "text-pink-400 hover:border-pink-400/60",
+    },
+    {
+      name: "Facebook",
+      href: siteConfig.agency.socials.facebook,
+      icon: FacebookIcon,
+      colorClass: "text-blue-400 hover:border-blue-400/60",
+    },
   ];
 
   return (
@@ -31,7 +57,7 @@ export async function DirectChannels({ locale }: { locale: Locale }) {
       <SpotlightCard highlighted>
         <div className="p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold tracking-wider text-nc-lavender uppercase">
+            <span className="text-xs font-semibold tracking-wider text-nc-lavender uppercase">
               {t("whatsappTitle")}
             </span>
             <Badge variant="emerald">● {t("whatsappBadge")}</Badge>
@@ -49,7 +75,7 @@ export async function DirectChannels({ locale }: { locale: Locale }) {
             className="mt-5 block"
           >
             <Button className="w-full gap-2">
-              <MessageCircle className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4 text-emerald-200" />
               <span>{tCommon("whatsappChat")}</span>
               <ArrowUpRight className="h-4 w-4" />
             </Button>
@@ -57,10 +83,10 @@ export async function DirectChannels({ locale }: { locale: Locale }) {
         </div>
       </SpotlightCard>
 
-      {/* Direct Business Email & Socials */}
+      {/* Direct Business Email & Official Social Channels */}
       <SpotlightCard>
         <div className="p-6">
-          <span className="font-mono text-[11px] font-semibold tracking-wider text-nc-lavender uppercase">
+          <span className="text-xs font-semibold tracking-wider text-nc-lavender uppercase">
             {t("emailSocialTitle")}
           </span>
 
@@ -69,22 +95,28 @@ export async function DirectChannels({ locale }: { locale: Locale }) {
             className="mt-3 flex items-center gap-2.5 text-sm font-medium text-white transition-colors hover:text-nc-lavender"
           >
             <Mail className="h-4 w-4 shrink-0 text-nc-lavender" />
-            <span dir="ltr">{siteConfig.agency.email}</span>
+            <span dir="ltr" className="truncate">
+              {siteConfig.agency.email}
+            </span>
           </a>
 
-          <div className="mt-4 grid grid-cols-4 gap-2 border-t border-nc-border pt-4">
-            {socials.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={item.name}
-                className="flex h-10 items-center justify-center rounded-lg border border-nc-border bg-nc-midnight font-mono text-xs font-semibold text-nc-muted transition-colors hover:border-nc-lavender/50 hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
+          <div className="mt-4 grid grid-cols-4 gap-2.5 border-t border-nc-border pt-4">
+            {socials.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.name}
+                  title={item.name}
+                  className={`flex h-11 flex-col items-center justify-center rounded-xl border border-nc-border bg-nc-midnight transition-colors ${item.colorClass}`}
+                >
+                  <Icon className="h-5 w-5" />
+                </a>
+              );
+            })}
           </div>
         </div>
       </SpotlightCard>
@@ -92,7 +124,7 @@ export async function DirectChannels({ locale }: { locale: Locale }) {
       {/* How We Start Trust Card */}
       <SpotlightCard>
         <div className="p-6">
-          <span className="font-mono text-[11px] font-semibold tracking-wider text-nc-lavender uppercase">
+          <span className="text-xs font-semibold tracking-wider text-nc-lavender uppercase">
             {t("howWeStartTitle")}
           </span>
 

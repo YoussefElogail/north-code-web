@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { WhatsAppIcon } from "@/components/icons/BrandIcons";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ export async function ContactCtaBanner({ locale }: { locale: string }) {
                 </Link>
                 <a href={waHref} target="_blank" rel="noopener noreferrer">
                   <Button variant="secondary" size="lg" className="gap-2">
-                    <MessageCircle className="h-4 w-4 text-emerald-400" />
+                    <WhatsAppIcon className="h-4 w-4 text-emerald-400" />
                     <span>{t("whatsappBtn")}</span>
                   </Button>
                 </a>

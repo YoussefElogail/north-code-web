@@ -69,8 +69,8 @@ export async function HeroSection({ locale }: { locale: string }) {
                   <Sparkles className="h-3.5 w-3.5" />
                   {t("windowSubtitle")}
                 </span>
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
-                  ● LIVE
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                  ● {t("growthBadge")}
                 </span>
               </div>
 
@@ -105,14 +105,14 @@ export async function HeroSection({ locale }: { locale: string }) {
               </svg>
             </div>
 
-            {/* 3 KPI sub-tiles */}
+            {/* 3 Business Value KPI sub-tiles */}
             <div className="mt-4 grid grid-cols-3 gap-3">
               <div className="rounded-xl border border-nc-border bg-nc-midnight p-3">
                 <p className="text-[10px] font-medium tracking-wider text-nc-muted uppercase">
                   {t("uptimeLabel")}
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-white sm:text-lg">
-                  99.98%
+                  {t("uptimeValue")}
                 </p>
               </div>
               <div className="rounded-xl border border-nc-border bg-nc-midnight p-3">
@@ -120,7 +120,7 @@ export async function HeroSection({ locale }: { locale: string }) {
                   {t("latencyLabel")}
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-nc-lavender sm:text-lg">
-                  24ms
+                  {t("latencyValue")}
                 </p>
               </div>
               <div className="rounded-xl border border-nc-border border-t-nc-violet bg-nc-midnight p-3">
@@ -128,7 +128,7 @@ export async function HeroSection({ locale }: { locale: string }) {
                   {t("lighthouseLabel")}
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-white sm:text-lg">
-                  98/100
+                  {t("lighthouseValue")}
                 </p>
               </div>
             </div>

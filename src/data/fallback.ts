@@ -116,41 +116,41 @@ export const SEED_PROJECTS: ProjectDTO[] = [
     titleAr: "سدر للعطور — SIDR PARFUMS",
     titleEn: "SIDR PARFUMS",
     summaryAr:
-      "متجر عطور فاخر ثنائي اللغة (عربي/إنجليزي) ومتعدد العملات (جنيه، ريال، درهم) مع لوحة إدارة متكاملة وهوية Quiet Luxury.",
+      "متجر عطور فاخر باللغتين العربية والإنجليزية يدعم البيع بالجنيه والريال والدرهم، مع تجربة تسوق راقية ولوحة إدارة سهلة لمتابعة الطلبات.",
     summaryEn:
-      "Bilingual (AR/EN) & multi-currency (EGP/SAR/AED) Quiet Luxury perfume storefront and admin panel built for conversion and scale.",
+      "Luxury bilingual (AR/EN) fragrance store supporting EGP, SAR, and AED checkout, crafted for refined mobile browsing and effortless order management.",
     challengeAr:
-      "الحاجة إلى تجربة تسوق عطور فاخرة تعكس الهدوء والفخامة على الموبايل، مع دعم التبديل السلس بين العربية (RTL) والإنجليزية (LTR) والعملات الخليجية والمصرية دون إعادة تحميل أو تشتيت العميل.",
+      "كان التحدي تقديم تجربة تسوق تليق بعلامة عطور فاخرة على الموبايل، مع إمكانية التبديل الفوري بين العربية والإنجليزية وعملات مصر والسعودية والإمارات بكل سلاسة ووضوح.",
     challengeEn:
-      "Delivering a refined Quiet Luxury mobile shopping experience with instant Arabic (RTL) and English (LTR) switching alongside seamless EGP, SAR, and AED currency conversion without page friction.",
+      "Delivering a calm, high-trust luxury shopping experience on mobile while letting customers switch effortlessly between Arabic, English, and EGP/SAR/AED pricing.",
     solutionAr:
-      "بناء متجر متكامل بـ Next.js وTypeScript مع بنية تعتمد على الإعدادات المرنة (Config-Driven)، وسلة مشتريات فورية عبر Zustand، وإدارة قاعدة بيانات مؤمنة عبر Prisma وSupabase PostgreSQL RLS.",
+      "تم بناء متجر متكامل فائق السرعة يبرز قيمة كل عطر بوضوح، مع سلة تسوق مرنة، خطوات شراء مبسطة، ولوحة تحكم شاملة لإدارة المنتجات والمخزون والطلبات بأمان تام.",
     solutionEn:
-      "Engineered a Next.js App Router & TypeScript commerce engine with config-driven currency formatting, optimistic cart state via Zustand, and strict row-level data isolation powered by Prisma and Supabase PostgreSQL RLS.",
-    metricsAr: "ثنائي اللغة • 3 عملات (EGP/SAR/AED)",
-    metricsEn: "AR/EN RTL • Multi-Currency (EGP/SAR/AED)",
+      "Built a fast, refined online boutique showcasing each fragrance story with an intuitive shopping bag, frictionless checkout, and a unified store management dashboard.",
+    metricsAr: "عربي وإنجليزي • 3 عملات (EGP/SAR/AED)",
+    metricsEn: "Bilingual AR/EN • 3 Currencies (EGP/SAR/AED)",
     featuresAr: [
-      "دعم كامل للعربية (RTL) والإنجليزية (LTR) مع تحويل فوري للأسعار بين الجنيه والريال والدرهم",
-      "صفحات منتجات وتشكيلات فاخرة مصممة بتجربة Mobile-First سريعة التحميل",
-      "لوحة تحكم لإدارة المنتجات والطلبات والمخزون محمية بسياسات PostgreSQL RLS",
-      "دفق طلب وسلة تسوق سلس مع حركات انتقال هادئة بـ Framer Motion",
+      "واجهة كاملة باللغتين العربية والإنجليزية مع تحويل فوري للأسعار بين الجنيه والريال والدرهم",
+      "صفحات منتجات أنيقة تبرز فخامة العطور وتعمل بسرعة فائقة على جميع الهواتف",
+      "لوحة تحكم سهلة وآمنة لإدارة المنتجات والطلبات والمخزون",
+      "سلة مشتريات سلسة وتجربة إتمام طلب سريعة تقلل فقدان العملاء",
     ],
     featuresEn: [
-      "Full Arabic (RTL) & English (LTR) localization with instant EGP, SAR, and AED pricing",
-      "Mobile-first luxury product storytelling and collection browsing",
-      "Admin operations dashboard backed by Prisma ORM & Supabase PostgreSQL RLS",
-      "Frictionless cart drawer and checkout flow with Framer Motion micro-interactions",
+      "Seamless Arabic & English storefront with instant EGP, SAR, and AED pricing",
+      "Editorial luxury product pages engineered for effortless mobile browsing",
+      "Easy-to-use store dashboard for managing inventory, collections, and orders",
+      "Smooth shopping bag and fast checkout flow designed to maximize sales",
     ],
     architectureAr:
       "تطبيق بنية Config-Driven للعملات واللغات مع عزل كامل لبيانات العملاء والطلبات عبر Supabase Row-Level Security وطبقة التحقق بـ Prisma ORM.",
     architectureEn:
       "Config-driven multi-currency commerce architecture paired with Prisma ORM and Supabase PostgreSQL Row-Level Security for isolated tenant/admin operations.",
     year: "2026",
-    roleAr: "مؤسس ومطور Full-Stack — North Code",
-    roleEn: "Founder & Full-Stack Lead — North Code",
+    roleAr: "تطوير وتنفيذ متكامل — North Code",
+    roleEn: "End-to-End Store Launch — North Code",
     companyName: "North Code",
-    thumbnail: "/projects/sidr-parfums.svg",
-    gallery: ["/projects/sidr-parfums.svg"],
+    thumbnail: "/projects/sidr-parfums.png",
+    gallery: ["/projects/sidr-parfums.png"],
     liveUrl: "https://sidr-parfums.vercel.app",
     githubUrl: null,
     scope: "AGENCY",
@@ -608,80 +608,120 @@ export const SEED_SERVICES: ServiceItem[] = [
     id: "svc-ecommerce",
     categoryFilter: "ecommerce",
     titleAr: "المتاجر الإلكترونية المتكاملة",
-    titleEn: "E-Commerce Platforms",
+    titleEn: "E-Commerce Stores",
     descriptionAr:
-      "متاجر فائقة السرعة مصممة للتحويل والمبيعات في مصر والخليج، بدعم العربية والإنجليزية وتعدد العملات وتجربة موبايل سلسة.",
+      "متاجر احترافية تفتح بسرعة وتسهل على عميلك التصفح والشراء في خطوات بسيطة، مع دعم كامل لأسواق مصر والخليج.",
     descriptionEn:
-      "High-converting bilingual storefronts engineered for Egypt & GCC brands with multi-currency support, instant page loads, and seamless checkout.",
-    deliverablesAr: ["دعم RTL/LTR وعملات متعددة", "تصميم Mobile-First سريع", "لوحة إدارة للمنتجات والطلبات"],
-    deliverablesEn: ["AR/EN RTL & Multi-Currency", "Mobile-First Speed", "Admin Catalog & Order Ops"],
+      "Fast, trustworthy online stores designed so customers browse smoothly on mobile and complete purchases without friction.",
+    deliverablesAr: [
+      "دعم العربية والإنجليزية وتعدد العملات",
+      "ربط بوابات الدفع الإلكتروني وشركات الشحن",
+      "لوحة تحكم سهلة لإدارة منتجاتك وطلباتك",
+    ],
+    deliverablesEn: [
+      "Bilingual store & multi-currency pricing",
+      "Online payment & shipping carrier integration",
+      "Simple dashboard to manage products & orders",
+    ],
   },
   {
     id: "svc-saas",
     categoryFilter: "saas",
-    titleAr: "تطبيقات الويب ومنصات الـ SaaS",
-    titleEn: "SaaS & Web Applications",
+    titleAr: "منصات الأعمال وتطبيقات الويب",
+    titleEn: "SaaS & Web Platforms",
     descriptionAr:
-      "بناء منصات سحابية متعددة المستأجرين والصلاحيات (RBAC) ولوحات تحكم تفاعلية قابلة للتوسع لآلاف المستخدمين.",
+      "منصات رقمية وحجوزات متكاملة تدير بها خدماتك، فريقك، وعملاءك من مكان واحد بأعلى درجات الأمان والاستقرار.",
     descriptionEn:
-      "Scalable multi-tenant web platforms, role-based portals, booking engines, and real-time dashboards built to grow cleanly.",
-    deliverablesAr: ["تعدد الصلاحيات RBAC", "أداء مستقر وقابل للتوسع", "تكامل APIs وبوابات الدفع"],
-    deliverablesEn: ["Multi-Portal RBAC", "Scalable Architecture", "API & Payment Integrations"],
+      "Custom web platforms and booking systems that organize your services, team access, and customers cleanly under one roof.",
+    deliverablesAr: [
+      "حسابات وصلاحيات منفصلة لفريقك وعملائك",
+      "أداء مستقر يتحمل آلاف المستخدمين",
+      "ربط مباشر مع الإشعارات والمدفوعات",
+    ],
+    deliverablesEn: [
+      "Dedicated portals for staff & customers",
+      "Reliable speed as your user base grows",
+      "Automated notifications & payment flows",
+    ],
   },
   {
     id: "svc-erp",
     categoryFilter: "erp",
-    titleAr: "أنظمة الـ ERP وإدارة الأعمال",
-    titleEn: "ERP & Business Systems",
+    titleAr: "أنظمة الإدارة والمخزون (ERP)",
+    titleEn: "Business & ERP Systems",
     descriptionAr:
-      "أنظمة تشغيل مخصصة لإدارة الفروع، المخزون، الفواتير، وصلاحيات الموظفين بدقة وموثوقية عالية.",
+      "أنظمة تشغيل مصممة لطبيعة شغلك لمتابعة الفروع، المبيعات، الفواتير، وحركة المخزون لحظة بلحظة.",
     descriptionEn:
-      "Custom operational systems for multi-branch inventory, invoicing, employee permissions, and real-time financial visibility.",
-    deliverablesAr: ["فواتير ومخزون وفروع", "صلاحيات وتقارير مالية", "ربط مع الأنظمة القائمة"],
-    deliverablesEn: ["Invoices & Multi-Branch", "Granular Permissions", "External System Sync"],
+      "Tailored operations systems built around your workflow to track branches, inventory, invoicing, and daily reports.",
+    deliverablesAr: [
+      "إدارة الفواتير والمرتجعات وحركة الفروع",
+      "تقارير مالية واضحة وصلاحيات للموظفين",
+      "ربط سلس مع أنظمة شغلك الحالية",
+    ],
+    deliverablesEn: [
+      "Invoicing, refunds & multi-branch tracking",
+      "Clear financial visibility & staff permissions",
+      "Smooth sync with your existing workflows",
+    ],
   },
   {
     id: "svc-corporate",
     categoryFilter: "all",
-    titleAr: "المواقع التعريفية وصفحات الهبوط",
-    titleEn: "Corporate Websites & Landing Pages",
+    titleAr: "مواقع الشركات وصفحات المبيعات",
+    titleEn: "Company Websites & Landing Pages",
     descriptionAr:
-      "مواقع شركات وصفحات حملات إعلانية تبني ثقة فورية مع عملائك وتضاعف طلبات التواصل عبر واتساب.",
+      "واجهات رقمية احترافية تبني ثقة عملائك من اللحظة الأولى، وتجهّز حملاتك الإعلانية لتحقيق أكبر عدد من طلبات الواتساب.",
     descriptionEn:
-      "Authoritative brand flagships and conversion-focused landing pages engineered for 95+ Lighthouse SEO and WhatsApp lead generation.",
-    deliverablesAr: ["هوية بصرية احترافية", "تهيئة محركات البحث SEO", "ربط ذكي بالواتساب والإيميل"],
-    deliverablesEn: ["Executive Visual Identity", "Technical SEO Ready", "Smart WhatsApp Lead Capture"],
+      "Authoritative brand websites and high-converting campaign pages built to win customer trust and drive WhatsApp inquiries.",
+    deliverablesAr: [
+      "تصميم فاخر يعكس قوة علامتك التجارية",
+      "ظهور قوي وموثوق في نتائج بحث جوجل",
+      "تحويل مباشر لطلبات العملاء على واتساب",
+    ],
+    deliverablesEn: [
+      "Refined identity tailored to your brand",
+      "Clean structure ready for Google search",
+      "Direct WhatsApp & lead capture funnels",
+    ],
   },
 ];
 
 export const SEED_PROCESS_STEPS: ProcessStep[] = [
   {
     step: "01",
-    titleAr: "الاستكشاف والتخطيط",
-    titleEn: "Discovery & Planning",
-    descriptionAr: "فهم نموذج عملك، تحديد أهداف التحويل، ورسم خارطة تقنية واضحة قبل كتابة أي كود.",
-    descriptionEn: "Aligning on business goals, user journeys, and technical scope to establish a crisp roadmap.",
+    titleAr: "فهم نشاطك وتحديد الهدف",
+    titleEn: "Discovery & Goal Alignment",
+    descriptionAr:
+      "نستمع لأهدافك ونفهم عميلك المستهدف لنرسم لك خطة واضحة ومناسبة لميزانيتك قبل البدء.",
+    descriptionEn:
+      "We align on your business goals and ideal customers to map out a clear, budget-smart launch plan.",
   },
   {
     step: "02",
-    titleAr: "تصميم الواجهات UI/UX",
-    titleEn: "UI/UX Prototyping",
-    descriptionAr: "تصميم واجهات عصرية عالية التباين تركز على وضوح الرسالة وسهولة استخدام العميل على الموبايل.",
-    descriptionEn: "Crafting high-contrast, conversion-oriented interfaces tested for clarity across mobile and desktop.",
+    titleAr: "تصميم عصري يناسب عملاءك",
+    titleEn: "Modern Brand-Matched Design",
+    descriptionAr:
+      "نجهّز تصميماً مريحاً للعين وسريع الاستخدام على الموبايل يعكس قوة علامتك التجارية ويحفّز على الشراء.",
+    descriptionEn:
+      "We craft an intuitive, mobile-friendly look tailored to your brand that builds instant trust and sales.",
   },
   {
     step: "03",
-    titleAr: "التطوير والربط البرمجي",
-    titleEn: "Full-Stack Development",
-    descriptionAr: "برمجة نظيفة بـ Next.js وTypeScript وقاعدة بيانات مؤمنة مع الالتزام الصارم بميزانية الأداء.",
-    descriptionEn: "Clean Next.js, TypeScript, and PostgreSQL engineering built against strict speed and security standards.",
+    titleAr: "تجهيز مشروعك بالكامل",
+    titleEn: "Complete Build & Setup",
+    descriptionAr:
+      "نبني الموقع أو المتجر بأعلى سرعة وأمان، ونربطه ببوابات الدفع والشحن والواتساب مع لوحة تحكم سهلة.",
+    descriptionEn:
+      "We build your store or website for top speed and security, connected to payments, shipping, and WhatsApp.",
   },
   {
     step: "04",
-    titleAr: "الإطلاق والدعم الفني",
-    titleEn: "Launch & Support",
-    descriptionAr: "اختبار شامل، نشر على خوادم سريعة، تهيئة SEO، ومرافقة تقنية مستمرة بعد الإطلاق.",
-    descriptionEn: "Zero-downtime deployment, Lighthouse & SEO verification, and ongoing technical partnership as you scale.",
+    titleAr: "الإطلاق والدعم طوال الأسبوع",
+    titleEn: "Launch & 7-Day Support",
+    descriptionAr:
+      "مراجعة شاملة قبل الإطلاق، تدريب عملي على إدارة مشروعك، وفريق دعم فني متواجد معك طوال الأسبوع.",
+    descriptionEn:
+      "Full pre-launch testing, hands-on management walkthrough, and responsive support available 7 days a week.",
   },
 ];
 

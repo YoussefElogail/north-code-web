@@ -10,6 +10,8 @@ interface ProjectCardProps {
   locale: Locale;
   /** Show employer organization badge (enabled on /engineering, omitted on agency showcase) */
   showCompanyBadge?: boolean;
+  /** Show technical stack pills (enabled on /engineering ONLY; hidden for business clients) */
+  showTechStack?: boolean;
   labels: {
     viewCaseStudy: string;
     liveDemo: string;
@@ -21,6 +23,7 @@ export function ProjectCard({
   project,
   locale,
   showCompanyBadge = false,
+  showTechStack = false,
   labels,
 }: ProjectCardProps) {
   const title = getLocalizedField(locale, project.titleAr, project.titleEn);
@@ -75,17 +78,19 @@ export function ProjectCard({
           {summary}
         </p>
 
-        {/* Real tech stack tags */}
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {project.technologies.slice(0, 4).map((tech) => (
-            <span
-              key={tech.id}
-              className="rounded-md border border-nc-border bg-nc-midnight px-2.5 py-1 text-[11px] font-medium text-nc-muted"
-            >
-              {tech.name}
-            </span>
-          ))}
-        </div>
+        {/* Real tech stack tags — shown on /engineering only */}
+        {showTechStack && project.technologies.length > 0 ? (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {project.technologies.slice(0, 4).map((tech) => (
+              <span
+                key={tech.id}
+                className="rounded-md border border-nc-border bg-nc-midnight px-2.5 py-1 text-[11px] font-medium text-nc-muted"
+              >
+                {tech.name}
+              </span>
+            ))}
+          </div>
+        ) : null}
 
         {/* Footer action bar */}
         <div className="mt-auto flex items-center justify-between border-t border-nc-border/80 pt-4 mt-5">

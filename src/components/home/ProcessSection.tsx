@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { getTranslations } from "next-intl/server";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { SEED_PROCESS_STEPS } from "@/data/fallback";
@@ -19,22 +20,14 @@ export async function ProcessSection({ locale }: { locale: Locale }) {
           <p className="mt-3 text-base text-nc-muted">{t("subtitle")}</p>
         </ScrollReveal>
 
-        <div className="relative">
-          {/* Connecting gradient line on desktop */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-5 right-8 left-8 hidden h-px bg-gradient-to-r from-nc-indigo/50 via-nc-violet/70 to-nc-border lg:block"
-          />
-
-          <ScrollReveal
-            stagger={0.08}
-            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {SEED_PROCESS_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="relative rounded-2xl border border-nc-border bg-nc-surface/80 p-6"
-              >
+        {/* Desktop places connector lines strictly in the vertical center gap BETWEEN cards */}
+        <ScrollReveal
+          stagger={0.06}
+          className="grid gap-6 sm:grid-cols-2 lg:flex lg:items-stretch lg:gap-0"
+        >
+          {SEED_PROCESS_STEPS.map((item, idx) => (
+            <Fragment key={item.step}>
+              <div className="relative flex-1 rounded-2xl border border-nc-border bg-nc-surface/85 p-6 transition-colors hover:border-nc-violet/50">
                 <div className="mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-nc-violet/50 bg-nc-midnight font-mono text-sm font-bold text-nc-lavender shadow-[0_0_14px_rgba(139,92,246,0.25)]">
                   {item.step}
                 </div>
@@ -45,9 +38,20 @@ export async function ProcessSection({ locale }: { locale: Locale }) {
                   {getLocalizedField(locale, item.descriptionAr, item.descriptionEn)}
                 </p>
               </div>
-            ))}
-          </ScrollReveal>
-        </div>
+
+              {idx < SEED_PROCESS_STEPS.length - 1 ? (
+                <div
+                  aria-hidden="true"
+                  className="hidden w-8 shrink-0 items-center justify-center lg:flex"
+                >
+                  <div className="relative h-[2px] w-full bg-gradient-to-r from-nc-indigo/60 to-nc-violet/60">
+                    <span className="absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-nc-lavender shadow-[0_0_8px_rgba(167,139,250,0.85)]" />
+                  </div>
+                </div>
+              ) : null}
+            </Fragment>
+          ))}
+        </ScrollReveal>
       </div>
     </section>
   );

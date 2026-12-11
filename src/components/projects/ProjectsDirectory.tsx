@@ -130,6 +130,7 @@ export function ProjectsDirectory({
               project={project}
               locale={locale}
               showCompanyBadge={showCompanyBadge}
+              showTechStack={showCompanyBadge}
               labels={{
                 viewCaseStudy: tCommon("viewCaseStudy"),
                 liveDemo: tCommon("liveDemo"),

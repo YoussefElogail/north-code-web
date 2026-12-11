@@ -11,13 +11,13 @@ import {
   CheckCircle2,
   Cpu,
   Globe,
-  MessageCircle,
   ShoppingBag,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { submitInquiryAction } from "@/actions/inquiry";
+import { WhatsAppIcon } from "@/components/icons/BrandIcons";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -143,7 +143,7 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
               rel="noopener noreferrer"
             >
               <Button size="lg" className="w-full gap-2">
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppIcon className="h-4 w-4 text-emerald-200" />
                 <span>{t("continueWhatsapp")}</span>
               </Button>
             </a>

@@ -208,8 +208,8 @@ export async function CaseStudyView({
           </section>
         ) : null}
 
-        {/* Optional Architecture Highlight */}
-        {architecture ? (
+        {/* Architecture Highlight — shown on ENGINEERING case studies only */}
+        {isEngineering && architecture ? (
           <section className="mb-12">
             <SpotlightCard>
               <div className="p-6 sm:p-8">
@@ -225,10 +225,14 @@ export async function CaseStudyView({
           </section>
         ) : null}
 
-        {/* Metadata & Tech Stack Strip */}
+        {/* Business Metadata Strip (+ Tech Stack on ENGINEERING projects ONLY) */}
         <section className="mb-12 rounded-2xl border border-nc-border bg-nc-surface p-6">
           <div className="grid gap-6 md:grid-cols-12 md:items-center">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:col-span-5">
+            <div
+              className={`grid grid-cols-2 gap-4 sm:grid-cols-3 ${
+                isEngineering ? "md:col-span-5" : "md:col-span-12"
+              }`}
+            >
               {roleLabel ? (
                 <div>
                   <p className="text-[11px] font-medium tracking-wider text-nc-muted uppercase">
@@ -259,16 +263,18 @@ export async function CaseStudyView({
               ) : null}
             </div>
 
-            <div className="flex flex-wrap gap-2 md:col-span-7 md:justify-end">
-              {project.technologies.map((tech) => (
-                <span
-                  key={tech.id}
-                  className="rounded-lg border border-nc-border bg-nc-midnight px-3 py-1.5 text-xs font-medium text-nc-lavender"
-                >
-                  {tech.name}
-                </span>
-              ))}
-            </div>
+            {isEngineering && project.technologies.length > 0 ? (
+              <div className="flex flex-wrap gap-2 md:col-span-7 md:justify-end">
+                {project.technologies.map((tech) => (
+                  <span
+                    key={tech.id}
+                    className="rounded-lg border border-nc-border bg-nc-midnight px-3 py-1.5 text-xs font-medium text-nc-lavender"
+                  >
+                    {tech.name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         </section>
 

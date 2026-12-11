@@ -1,7 +1,7 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { WhatsAppIcon } from "@/components/icons/BrandIcons";
 import { siteConfig } from "@/config/site";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
 
@@ -35,7 +35,7 @@ export function FloatingWhatsApp() {
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
       </span>
-      <MessageCircle className="h-4 w-4 text-emerald-400" />
+      <WhatsAppIcon className="h-4 w-4 text-emerald-400" />
       <span className="hidden sm:inline">{t("whatsappChat")}</span>
     </a>
   );

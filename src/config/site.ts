@@ -14,12 +14,15 @@ export const siteConfig = {
   agency: {
     whatsappDisplay: "+20 11 3363 7728",
     whatsappDigits: "201133637728",
-    email: process.env.NORTHCODE_BUSINESS_EMAIL || "hello@northcode.studio",
+    email:
+      process.env.NORTHCODE_BUSINESS_EMAIL ||
+      "youssef.elogail.business@gmail.com",
     locationAr: "مصر والخليج",
     locationEn: "Egypt & GCC",
     socials: {
-      facebook: "https://facebook.com",
-      instagram: "https://instagram.com",
+      facebook: "https://www.facebook.com/northcode.eg",
+      instagram: "https://www.instagram.com/northcode.eg/",
+      messenger: "https://m.me/1456991924174521",
       linkedin: "https://www.linkedin.com/in/youssef-el-ogail",
       github: "https://github.com/YoussefElogail",
     },
