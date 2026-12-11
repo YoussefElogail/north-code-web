@@ -61,7 +61,7 @@ export async function ServicesSection({ locale }: { locale: Locale }) {
             return (
               <SpotlightCard key={service.id}>
                 <div className="flex h-full flex-col p-6 sm:p-8">
-                  <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-nc-border bg-nc-midnight text-nc-lavender">
+                  <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-nc-border bg-nc-midnight text-nc-lavender transition-all duration-300 group-hover:scale-110 group-hover:border-nc-violet/60 group-hover:shadow-[0_0_18px_rgba(139,92,246,0.35)]">
                     <Icon className="h-5 w-5" />
                   </div>
 
@@ -84,10 +84,16 @@ export async function ServicesSection({ locale }: { locale: Locale }) {
                   <div className="mt-6 pt-2">
                     <Link
                       href={`/contact?type=${contactType}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-nc-lavender"
+                      className="group/link inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-nc-lavender"
                     >
                       <span>{t("discussService")}</span>
-                      <ArrowIcon className="h-4 w-4" />
+                      <ArrowIcon
+                        className={`h-4 w-4 transition-transform duration-300 ${
+                          locale === "ar"
+                            ? "group-hover/link:-translate-x-1"
+                            : "group-hover/link:translate-x-1"
+                        }`}
+                      />
                     </Link>
                   </div>
                 </div>

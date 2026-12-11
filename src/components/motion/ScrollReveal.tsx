@@ -47,6 +47,7 @@ export function ScrollReveal({
 
         gsap.from(targets, {
           y,
+          scale: 0.97,
           opacity: 0,
           duration: 0.65,
           delay,

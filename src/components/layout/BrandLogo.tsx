@@ -19,16 +19,20 @@ export function BrandLogo({
 
   return (
     <span className={cn("inline-flex items-center gap-3", className)}>
-      <Image
-        src={siteConfig.brand.avatarBadge}
-        alt={siteConfig.brand.nameEn}
-        width={dimension}
-        height={dimension}
-        className="shrink-0 rounded-xl shadow-[0_0_16px_rgba(124,58,237,0.35)]"
-        priority
-      />
+      <span className="nc-logo-pulse-frame shrink-0">
+        <span className="block overflow-hidden rounded-[10px] bg-nc-midnight">
+          <Image
+            src={siteConfig.brand.avatarBadge}
+            alt={siteConfig.brand.nameEn}
+            width={dimension}
+            height={dimension}
+            className="block transition-transform duration-300 group-hover:scale-105"
+            priority
+          />
+        </span>
+      </span>
       <span className="flex flex-col leading-none">
-        <span className="font-display text-sm font-bold tracking-[0.12em] text-white uppercase sm:text-base">
+        <span className="font-display text-sm font-bold tracking-[0.12em] text-white uppercase transition-colors duration-300 group-hover:text-nc-lavender sm:text-base">
           NORTH CODE
         </span>
         {showTagline && tagline ? (

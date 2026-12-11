@@ -58,14 +58,18 @@ export async function FeaturedWorkSection({
               <div className="grid h-full gap-6 p-6 sm:p-8 md:grid-cols-12 md:items-center">
                 <Link
                   href={`/projects/${flagship.slug}`}
-                  className="relative aspect-[16/11] w-full overflow-hidden rounded-xl border border-nc-border bg-nc-midnight md:col-span-6"
+                  className="group/thumb relative aspect-[16/11] w-full overflow-hidden rounded-xl border border-nc-border bg-nc-midnight md:col-span-6"
                 >
                   <Image
                     src={flagship.thumbnail}
                     alt={getLocalizedField(locale, flagship.titleAr, flagship.titleEn)}
                     fill
                     sizes="(max-width: 768px) 100vw, 45vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full"
                   />
                 </Link>
 
@@ -98,7 +102,7 @@ export async function FeaturedWorkSection({
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
                     <Link href={`/projects/${flagship.slug}`}>
-                      <Button size="sm" className="gap-1.5">
+                      <Button size="sm" className="nc-btn-shimmer gap-1.5">
                         <span>{tCommon("viewCaseStudy")}</span>
                         <ArrowIcon className="h-3.5 w-3.5" />
                       </Button>
@@ -110,6 +114,10 @@ export async function FeaturedWorkSection({
                         rel="noopener noreferrer"
                       >
                         <Button variant="outline" size="sm" className="gap-1.5">
+                          <span className="relative flex h-2 w-2">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                          </span>
                           <span>{tCommon("liveDemo")}</span>
                           <ExternalLink className="h-3.5 w-3.5" />
                         </Button>
@@ -125,7 +133,7 @@ export async function FeaturedWorkSection({
               <div className="flex h-full flex-col justify-between p-6 sm:p-8">
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-nc-lavender uppercase">
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Sparkles className="h-3.5 w-3.5 animate-pulse" />
                     {t("nextSlotEyebrow")}
                   </span>
                   <h3 className="mt-3 font-display text-xl font-bold text-white">

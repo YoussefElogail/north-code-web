@@ -33,7 +33,7 @@ export function SpotlightCard({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-nc-border bg-nc-surface transition-all duration-300 hover:border-nc-violet/55 hover:shadow-[0_0_24px_rgba(124,58,237,0.28)]",
+        "group relative overflow-hidden rounded-2xl border border-nc-border bg-nc-surface transition-all duration-300 hover:-translate-y-1 hover:border-nc-violet/55 hover:shadow-[0_0_24px_rgba(124,58,237,0.28)]",
         highlighted && "border-t-2 border-t-nc-violet",
         className
       )}

@@ -57,7 +57,7 @@ export async function TrustSection({
             return (
               <SpotlightCard key={pillar.title}>
                 <div className="p-6 sm:p-7">
-                  <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-nc-border bg-nc-midnight text-nc-lavender">
+                  <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-nc-border bg-nc-midnight text-nc-lavender transition-all duration-300 group-hover:scale-110 group-hover:border-nc-violet/60 group-hover:shadow-[0_0_16px_rgba(139,92,246,0.35)]">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-display text-lg font-semibold text-white">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/layout/BrandLogo";
@@ -11,14 +11,21 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * Sticky glassmorphic agency navigation bar.
- * Intentionally excludes unlisted `/engineering` and `/admin` routes.
+ * Sticky glassmorphic agency navigation bar with glowing logo border,
+ * reading scroll-progress bar, and smooth hash scrolling.
  */
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const tNav = useTranslations("Nav");
   const tCommon = useTranslations("Common");
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   const navItems = [
     { href: "/#services", hash: "services", label: tNav("services"), match: "/#services" },
@@ -46,7 +53,11 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-nc-border/90 bg-nc-midnight/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0" onClick={() => setMobileOpen(false)}>
+        <Link
+          href="/"
+          className="group shrink-0"
+          onClick={() => setMobileOpen(false)}
+        >
           <BrandLogo size="sm" />
         </Link>
 
@@ -66,13 +77,20 @@ export function Navbar() {
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.hash)}
                 className={cn(
-                  "text-sm font-medium transition-colors",
-                  isActive
-                    ? "text-white underline decoration-nc-violet decoration-2 underline-offset-8"
-                    : "text-nc-muted hover:text-white"
+                  "group relative py-1 text-sm font-medium transition-colors",
+                  isActive ? "text-white" : "text-nc-muted hover:text-white"
                 )}
               >
-                {item.label}
+                <span>{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-x-0 -bottom-0.5 h-0.5 origin-center rounded-full bg-gradient-to-r from-nc-indigo via-nc-violet to-nc-lavender transition-transform duration-300",
+                    isActive
+                      ? "scale-x-100"
+                      : "scale-x-0 group-hover:scale-x-100"
+                  )}
+                />
               </Link>
             );
           })}
@@ -82,7 +100,9 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <LanguageSwitcher />
           <Link href="/contact">
-            <Button size="sm">{tCommon("startProject")}</Button>
+            <Button size="sm" className="nc-btn-shimmer">
+              {tCommon("startProject")}
+            </Button>
           </Link>
         </div>
 
@@ -98,6 +118,18 @@ export function Navbar() {
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
+      </div>
+
+      {/* Glowing scroll reading progress bar */}
+      <div
+        dir="ltr"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
+      >
+        <motion.div
+          style={{ scaleX }}
+          className="h-full w-full origin-left bg-gradient-to-r from-nc-indigo via-nc-violet to-nc-lavender shadow-[0_0_10px_rgba(139,92,246,0.75)]"
+        />
       </div>
 
       {/* Mobile slide-down drawer */}
@@ -126,7 +158,9 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="mt-2"
               >
-                <Button className="w-full">{tCommon("startProject")}</Button>
+                <Button className="nc-btn-shimmer w-full">
+                  {tCommon("startProject")}
+                </Button>
               </Link>
             </nav>
           </motion.div>
