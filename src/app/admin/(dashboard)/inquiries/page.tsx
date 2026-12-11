@@ -5,7 +5,10 @@ import {
 import { ADMIN_DICT } from "@/lib/admin-i18n";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { requireStaff } from "@/lib/auth";
+import { isEmailServiceConfigured } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminInquiriesPage() {
   const [user, locale] = await Promise.all([
@@ -13,6 +16,7 @@ export default async function AdminInquiriesPage() {
     getAdminLocale(),
   ]);
   const t = ADMIN_DICT[locale].inquiries;
+  const emailConfigured = isEmailServiceConfigured();
 
   const rows = prisma
     ? await prisma.inquiry.findMany({
@@ -50,6 +54,7 @@ export default async function AdminInquiriesPage() {
         inquiries={serialized}
         userRole={user.role}
         locale={locale}
+        emailConfigured={emailConfigured}
       />
     </div>
   );

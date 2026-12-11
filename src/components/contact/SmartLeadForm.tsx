@@ -17,6 +17,7 @@ import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { submitInquiryAction } from "@/actions/inquiry";
+import { RecaptchaWidget } from "@/components/contact/RecaptchaWidget";
 import { WhatsAppIcon } from "@/components/icons/BrandIcons";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { Badge } from "@/components/ui/badge";
@@ -58,10 +59,14 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
 
   const t = useTranslations("ContactPage");
   const [isPending, startTransition] = useTransition();
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [recaptchaError, setRecaptchaError] = useState("");
+  const [recaptchaResetKey, setRecaptchaResetKey] = useState(0);
   const [submittedResult, setSubmittedResult] = useState<{
     referenceCode: string;
     source: InquirySource;
     whatsappUrl: string;
+    clientEmailSent: boolean;
   } | null>(null);
 
   const ArrowIcon = locale === "ar" ? ArrowLeft : ArrowRight;
@@ -86,14 +91,29 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
   const selectedType = form.watch("projectType");
   const selectedBudget = form.watch("budgetRange");
 
+  const hasRecaptchaKey = Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY);
+
   const onSubmit = form.handleSubmit((values) => {
+    if (hasRecaptchaKey && !recaptchaToken) {
+      const msg =
+        locale === "ar"
+          ? "يرجى تأكيد أنك لست برنامج روبوت أولاً."
+          : "Please complete the reCAPTCHA verification first.";
+      setRecaptchaError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    setRecaptchaError("");
     startTransition(async () => {
       const response = await submitInquiryAction({
         ...values,
         locale,
+        recaptchaToken,
       });
 
       if (!response.ok) {
+        setRecaptchaResetKey((prev) => prev + 1);
         toast.error(response.error);
         return;
       }
@@ -102,6 +122,7 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
         referenceCode: response.referenceCode,
         source: response.source,
         whatsappUrl: response.whatsappUrl,
+        clientEmailSent: response.clientEmailSent,
       });
 
       toast.success(
@@ -137,6 +158,14 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
             {t("successSubtitle")}
           </p>
 
+          {submittedResult.clientEmailSent ? (
+            <p className="mt-2 text-xs font-medium text-emerald-300">
+              {locale === "ar"
+                ? "✓ تم إرسال نسخة تأكيد برقم المتابعة إلى بريدك الإلكتروني."
+                : "✓ A confirmation copy with your Reference ID was sent to your email."}
+            </p>
+          ) : null}
+
           <div className="mt-8 flex w-full max-w-md flex-col gap-3">
             <a
               href={submittedResult.whatsappUrl}
@@ -154,6 +183,9 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
               variant="ghost"
               onClick={() => {
                 setSubmittedResult(null);
+                setRecaptchaToken("");
+                setRecaptchaError("");
+                setRecaptchaResetKey((prev) => prev + 1);
                 form.reset({
                   ...form.getValues(),
                   name: "",
@@ -373,6 +405,22 @@ export function SmartLeadForm({ locale }: { locale: Locale }) {
             ) : null}
           </div>
         </div>
+
+        {hasRecaptchaKey ? (
+          <div>
+            <RecaptchaWidget
+              locale={locale}
+              resetKey={recaptchaResetKey}
+              onTokenChange={(token) => {
+                setRecaptchaToken(token);
+                if (token) setRecaptchaError("");
+              }}
+            />
+            {recaptchaError ? (
+              <p className="mt-1.5 text-xs text-rose-400">{recaptchaError}</p>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="space-y-3 pt-1">
           <Button

@@ -134,7 +134,7 @@
     "namePlaceholder": "مثال: عمر حسن",
     "phoneLabel": "رقم الهاتف / واتساب",
     "phonePlaceholder": "+20 1X XXXX XXXX",
-    "emailLabel": "البريد الإلكتروني (اختياري)",
+    "emailLabel": "البريد الإلكتروني (اختياري — لتأكيد الطلب)",
     "emailPlaceholder": "you@company.com",
     "companyLabel": "اسم الشركة أو البراند (اختياري)",
     "companyPlaceholder": "مثال: متجر سدر",

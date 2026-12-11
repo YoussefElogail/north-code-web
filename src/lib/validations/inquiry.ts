@@ -102,6 +102,7 @@ export function createInquirySchema(locale: Locale) {
       }),
     relatedProjectSlug: z.string().trim().max(120).optional().or(z.literal("")),
     locale: z.enum(["ar", "en"]).optional().default(locale),
+    recaptchaToken: z.string().max(4000).optional().or(z.literal("")),
     /** Honeypot trap — legitimate users never fill this field */
     website: z.string().max(200).optional().or(z.literal("")),
   });

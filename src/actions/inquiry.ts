@@ -1,11 +1,16 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { InquirySource } from "@prisma/client";
 import { siteConfig } from "@/config/site";
-import { sendInquiryNotificationEmail } from "@/lib/email";
+import {
+  sendClientConfirmationEmail,
+  sendInquiryNotificationEmail,
+} from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { verifyRecaptchaToken } from "@/lib/recaptcha";
 import { buildWhatsAppUrl, generateReferenceCode } from "@/lib/utils";
 import {
   createInquirySchema,
@@ -20,6 +25,7 @@ export type SubmitInquiryResult =
       referenceCode: string;
       source: InquirySourceDTO;
       whatsappUrl: string;
+      clientEmailSent: boolean;
     }
   | {
       ok: false;
@@ -29,9 +35,10 @@ export type SubmitInquiryResult =
 /**
  * Handles public lead & recruiter submissions:
  * 1. Rejects bots silently via hidden honeypot field.
- * 2. Applies per-IP rate limiting.
- * 3. Routes "hiring" inquiries to Personal WhatsApp & Personal Email (RECRUITER),
- *    and agency/project inquiries to North Code Business WhatsApp & Email (CLIENT).
+ * 2. Applies per-IP rate limiting + verifies Google reCAPTCHA v2 token.
+ * 3. Persists to PostgreSQL and revalidates /admin & /admin/inquiries immediately.
+ * 4. Sends branded notification email to Founder (CLIENT->Business, RECRUITER->Personal)
+ *    and confirmation email to Client (with Reference ID & WhatsApp continuation link).
  */
 export async function submitInquiryAction(
   rawInput: InquiryFormValues
@@ -65,6 +72,7 @@ export async function submitInquiryAction(
         siteConfig.agency.whatsappDigits,
         `Ref: ${fallbackCode}`
       ),
+      clientEmailSent: false,
     };
   }
 
@@ -79,9 +87,23 @@ export async function submitInquiryAction(
     return {
       ok: false,
       error:
-        data.locale === "ar"
+        activeLocale === "ar"
           ? `تم إرسال عدة طلبات مؤخراً. يرجى المحاولة بعد ${rate.retryAfterSeconds} ثانية.`
           : `Too many requests. Please try again in ${rate.retryAfterSeconds} seconds.`,
+    };
+  }
+
+  const captchaResult = await verifyRecaptchaToken(
+    data.recaptchaToken,
+    clientIp
+  );
+  if (!captchaResult.ok) {
+    return {
+      ok: false,
+      error:
+        activeLocale === "ar"
+          ? "فشل التحقق من reCAPTCHA. يرجى المحاولة مرة أخرى."
+          : "reCAPTCHA verification failed. Please try again.",
     };
   }
 
@@ -113,30 +135,19 @@ export async function submitInquiryAction(
           relatedProjectSlug: data.relatedProjectSlug || null,
         },
       });
+
+      revalidatePath("/admin");
+      revalidatePath("/admin/inquiries");
     } catch (error) {
-      console.warn("Database insert skipped/failed (fallback active):", error);
+      console.error("Database inquiry insert failed:", error);
     }
   }
-
-  // Non-blocking email dispatch (gracefully skips when RESEND_API_KEY is unset)
-  await sendInquiryNotificationEmail({
-    referenceCode,
-    source,
-    name: data.name,
-    phone: data.phone,
-    email: data.email || null,
-    companyName: data.companyName || null,
-    projectType: data.projectType,
-    budgetRange: data.budgetRange || null,
-    message: data.message,
-    relatedProjectSlug: data.relatedProjectSlug || null,
-  });
 
   const typeOption = PROJECT_TYPE_OPTIONS.find(
     (opt) => opt.value === data.projectType
   );
   const typeLabel =
-    data.locale === "ar"
+    activeLocale === "ar"
       ? typeOption?.labelAr ?? data.projectType
       : typeOption?.labelEn ?? data.projectType;
 
@@ -146,7 +157,7 @@ export async function submitInquiryAction(
       : siteConfig.agency.whatsappDigits;
 
   const waMessage =
-    data.locale === "ar"
+    activeLocale === "ar"
       ? [
           `مرحباً${source === "RECRUITER" ? " يوسف" : " فريق North Code"} ✦`,
           `كود المتابعة: ${referenceCode}`,
@@ -168,10 +179,38 @@ export async function submitInquiryAction(
           .filter(Boolean)
           .join("\n");
 
+  const whatsappUrl = buildWhatsAppUrl(targetPhone, waMessage);
+
+  const emailPayload = {
+    referenceCode,
+    source,
+    name: data.name,
+    phone: data.phone,
+    email: data.email || null,
+    companyName: data.companyName || null,
+    projectType: data.projectType,
+    budgetRange: data.budgetRange || null,
+    message: data.message,
+    relatedProjectSlug: data.relatedProjectSlug || null,
+    locale: activeLocale,
+    whatsappUrl,
+  } as const;
+
+  const [, clientResult] = await Promise.allSettled([
+    sendInquiryNotificationEmail(emailPayload),
+    data.email
+      ? sendClientConfirmationEmail(emailPayload)
+      : Promise.resolve({ sent: false, skipped: true }),
+  ]);
+
+  const clientEmailSent =
+    clientResult.status === "fulfilled" && Boolean(clientResult.value.sent);
+
   return {
     ok: true,
     referenceCode,
     source,
-    whatsappUrl: buildWhatsAppUrl(targetPhone, waMessage),
+    whatsappUrl,
+    clientEmailSent,
   };
 }
